@@ -37,7 +37,7 @@ known, and force coordinated version bumps for every internal change.
 ### Option B: One crate with internal modules
 
 One library with `model`, `codec`, and optional `sync` modules keeps the public
-surface narrow while the design stabilises. Module privacy, not crate privacy,
+surface narrow while the design stabilizes. Module privacy, not crate privacy,
 enforces the layering until a real boundary justifies publishing it.
 
 | Topic                | Option A: crate per layer | Option B: internal modules |
