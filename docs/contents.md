@@ -1,5 +1,6 @@
 # Murder documentation
 
+[Documentation contents](contents.md) is the index for this documentation set.
 These documents propose a native Flock library and its integration with
 Youxiad. They record future implementation and validation work; they do not
 claim a working codec or deployed compatibility.
@@ -18,6 +19,17 @@ _Table 1: Murder design and delivery documents._
 The design's [references](murder-design.md#references) pin `leynos/lody-docs`,
 the proposed Youxia and Magitek integration changes, and the
 `df12-documentation-skills` guidance used to prepare this set.
+
+## Architecture decision records
+
+- [ADR-0001: Implement Flock natively](adrs/adr-0001-native-flock-implementation.md)
+  weighs a native model and codecs against reusing an upstream engine.
+- [ADR-0002: Keep transport, storage, and authority with the host](adrs/adr-0002-host-owned-transport-and-authority.md)
+  places durability, retries, and row authority at the host boundary.
+- [ADR-0003: One library with internal modules](adrs/adr-0003-single-library-module-boundaries.md)
+  defers crate splits until a second consumer needs them.
+- [ADR-0004: Qualify the reader before authoring](adrs/adr-0004-reader-before-authoring.md)
+  sequences import before the unresolved authoring-clock rule.
 
 ## Project guides
 

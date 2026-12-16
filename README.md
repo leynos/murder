@@ -35,8 +35,8 @@ ______________________________________________________________________
   measurable acceptance criteria.
 - [Replica and host boundary](docs/contracts/replica-boundary.md): the proposed
   reader and later writer contract.
-- [Documentation contents](docs/contents.md): schema, example, and supporting
-  records.
+- [Documentation contents](docs/contents.md): decision records, schema,
+  example, and supporting records.
 
 Implementation contributions should follow the roadmap's qualified profiles and
 update the contract when they change observable behaviour. Licence and upstream

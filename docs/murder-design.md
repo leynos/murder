@@ -7,6 +7,13 @@
 - **Companions:** [Replica boundary](contracts/replica-boundary.md),
   [fixture manifest schema](contracts/fixture-manifest.schema.json), and
   [GIST roadmap](roadmap.md).
+- **Decision records:** [ADR-0001](adrs/adr-0001-native-flock-implementation.md)
+  implements Flock natively,
+  [ADR-0002](adrs/adr-0002-host-owned-transport-and-authority.md) keeps
+  transport and authority with the host, and
+  [ADR-0003](adrs/adr-0003-single-library-module-boundaries.md) keeps one
+  library with internal modules. Reader-before-authoring sequencing is recorded
+  in [ADR-0004](adrs/adr-0004-reader-before-authoring.md).
 
 ## 1. Purpose and outcomes
 
@@ -502,7 +509,17 @@ keeps joint consumer acceptance separate from library publication.
 
 ## 11. Decisions and deferred scope
 
-Table 7 records the alternatives and when open decisions must close.
+Table 7 records the alternatives and when open decisions must close. The four
+substantive choices are also recorded as proposed Architecture Decision Records
+(ADRs) so later changes follow the decision-history process: native
+implementation over a reused engine in
+[ADR-0001](adrs/adr-0001-native-flock-implementation.md), host-owned transport
+and authority in
+[ADR-0002](adrs/adr-0002-host-owned-transport-and-authority.md), one library
+with internal modules in
+[ADR-0003](adrs/adr-0003-single-library-module-boundaries.md), and reader
+qualification before authoring in
+[ADR-0004](adrs/adr-0004-reader-before-authoring.md).
 
 | Decision                                                                                              | Rationale or closing evidence                                                                                                 |
 | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |

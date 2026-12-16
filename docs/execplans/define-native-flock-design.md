@@ -65,6 +65,8 @@ to review-sized GIST tasks and a concise README/index.
 - [x] Draft the technical design, GIST roadmap, and documentation index.
 - [x] Complete cross-document review and validation.
 - [x] Prepare the reviewed patch and draft PR description.
+- [x] Record the substantive architecture choices as proposed ADRs after
+  review.
 
 ## Validation record
 
@@ -93,7 +95,11 @@ test-only record is included as protocol evidence.
 
 Independent review corrected snapshot-free bootstrap, same-key equal-clock
 conflict scope, ambiguous commit reconciliation, adapter ownership, and the
-consumer task mapping. The final pass also checks whitespace with
+consumer task mapping. It also required the substantive architecture choices to
+be recorded as proposed Architecture Decision Records (ADRs) linked from the
+design: ADR-0001 for native implementation, ADR-0002 for host-owned transport
+and authority, ADR-0003 for the single-library boundary, and ADR-0004 for
+reader-before-authoring sequencing. The final pass also checks whitespace with
 `git diff --check` and preserves first-use footnote order.
 
 This branch contains no Rust implementation, generated upstream corpus, or
