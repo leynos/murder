@@ -2,7 +2,8 @@
 
 - **Status:** Proposed; no runtime implementation or compatibility
   qualification.
-- **Updated:** 20 November 2026.
+- **Updated:** 16 December 2026; the 20 November 2026 design gained its
+  decision records after review.
 - **Audience:** Murder implementers and maintainers of Youxia's replica workers.
 - **Companions:** [Replica boundary](contracts/replica-boundary.md),
   [fixture manifest schema](contracts/fixture-manifest.schema.json), and
