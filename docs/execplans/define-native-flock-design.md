@@ -70,21 +70,27 @@ to review-sized GIST tasks and a concise README/index.
 
 ## Validation record
 
-The documentation pass checks six Markdown files with mdtablefix 0.6.1 and
-Markdownlint CLI2 0.24.1 / Markdownlint 0.42.1. The configuration comes from
-the pinned documentation-skills checkout. The shared Oxford spelling/phrase
-gate passes in a disposable staged copy with typos-config-builder 0.1.3 and
-Typos 1.50.2; no spelling configuration enters this repository.
+The documentation pass checks the Markdown files with mdtablefix 0.6.1 and
+Markdownlint CLI2. The configuration comes from the pinned documentation-skills
+checkout. The shared Oxford spelling/phrase gate runs through
+`typos-config-builder` 0.1.3; no spelling configuration enters this repository.
+The review pass added four ADRs, so the set grew from six Markdown files to ten
+and the gates then covered all 21 tracked Markdown files in the repository.
+
+A local pass can under-report while new files are untracked, because
+`make spelling` enumerates its inputs with `git ls-files`. Stage the new files
+before trusting a local spelling result.
 
 Nixie 1.1.0 validates the topology with its native Merman 0.10.0 renderer,
 before incorporation and again in the design. This checks the supported
 renderer, not GitHub's browser rendering. Relative-link and heading checks
-resolve 89 targets. The roadmap has five phases, 16 steps, 33 unique tasks, and
-53 explicit local dependency edges, including the conditional snapshot export
-prerequisite. The graph is acyclic; every task records dependencies, source,
-and success. Reader/writer publication has no real-Youxia integration ancestor.
-A separate source review checks the cross-repository gates and keeps
-authenticated live work after Youxia's native-reader integration.
+resolve every local target after the ADR addition. The roadmap has five phases,
+16 steps, 33 unique tasks, and 53 explicit local dependency edges, including
+the conditional snapshot export prerequisite. The graph is acyclic; every task
+records dependencies, source, and success. Reader/writer publication has no
+real-Youxia integration ancestor. A separate source review checks the
+cross-repository gates and keeps authenticated live work after Youxia's
+native-reader integration.
 
 Python jsonschema 4.26.0 validates the Draft 2020-12 schema and planned
 example. Eighteen manifest probes behave as expected: two positive shapes, 13
