@@ -11,8 +11,9 @@ Proposed.
 ## Context and problem statement
 
 Youxiad needs a read-only replica first: it must observe Flock catalogues
-without publishing. Later it needs durable metadata writes, which require the
-local authoring-clock rule, delta encoding, and binary snapshot export.
+without publishing. Later it must write metadata durably, which requires the
+local authoring-clock rule and delta encoding. Binary snapshot export is a
+separate capability that a writer profile may add.
 
 The clock rule is not documented in the available evidence. Implementing
 authoring before the reader would force that unresolved rule into the same

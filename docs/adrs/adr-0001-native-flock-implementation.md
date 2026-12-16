@@ -82,8 +82,10 @@ host responsibilities recorded in
 
 ## Known risks and limitations
 
-- The exact tuple encoding, snapshot grammar, and local clock rule are
-  unresolved; the reader profile stays blocked until they are recovered.
+- The exact tuple encoding and snapshot grammar are unresolved; the reader
+  profile stays blocked until they are recovered.
+- The local clock rule is unresolved; authoring stays unsupported until it is
+  recovered. It does not block the reader profile.
 - An independent corpus and oracle cost more effort than reusing upstream
   encoded bytes.
 - A native implementation can diverge silently unless fixtures come from
