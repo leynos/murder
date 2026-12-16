@@ -27,6 +27,8 @@ compact and omits build output such as `target/`.
 │       ├── mutation-testing.yml
 
 ├── docs/
+│   ├── adrs/
+│   │   └── adr-nnnn-title-slug.md
 │   ├── contents.md
 │   ├── developers-guide.md
 
@@ -88,6 +90,9 @@ compact and omits build output such as `target/`.
 
 - `docs/`: Holds long-lived reference documentation, guides, style rules, and
   design material.
+- `docs/adrs/`: Holds the Architecture Decision Records that record accepted
+  and proposed architectural decisions, named `adr-nnnn-title-slug.md` in
+  allocation order.
 - `docs/contents.md`: Indexes the documentation set and should be updated when
   documentation files are added, renamed, or removed.
 - `docs/users-guide.md`: Explains how to use the generated project and its
