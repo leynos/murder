@@ -1,0 +1,19 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: 67df57f
+_src_path: /data/leynos/Projects/agent-template-rust.worktrees/import-documentation
+crates_io_categories:
+- simulation
+dev_target: x86_64-unknown-linux-gnu
+enable_polonius: true
+flavour: lib
+github_repository: leynos/murder
+homepage_url: ''
+license_email: pmcintosh@df12.net
+license_holder: Payton McIntosh
+license_year: 2026
+package_description: Implementation of the Lody flock (as in birds)
+package_keywords: flocking,birds
+package_name: murder
+project_name: murder
+repository_url: https://github.com/leynos/murder
+rust_nightly_date: '2026-12-10'
