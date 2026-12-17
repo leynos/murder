@@ -5,7 +5,7 @@ This ExecPlan (execution plan) is a living document. The sections `Constraints`,
 `Outcomes & retrospective`, `Conformance basis`, and `Verification plan` must
 be kept up to date as work proceeds.
 
-Status: DRAFT (expert-panel review applied; awaiting owner approval)
+Status: DRAFT (owner directions applied; awaiting owner approval)
 
 Branch: `1-1-1-initial-reader-profile-and-evidence-ledger`
 
@@ -24,416 +24,254 @@ Before any codec is written, a maintainer needs one place that answers three
 questions. Which upstream versions is Murder measured against? Which Flock
 rules are documented, which are guesses, and which are deliberately excluded?
 What may Murder claim about reading, and separately about authoring? Today the
-answers are scattered through `docs/murder-design.md` prose. Nothing stops a
-later change from citing a guess as a rule.
+answers are scattered through `docs/murder-design.md` prose, and nothing stops
+a later change from citing a guess as a rule.
 
-After this work, a maintainer can open `docs/flock-profiles.md` and read the
-initial reader profile and the separate authoring profile, and can open
-`docs/contracts/evidence-ledger.json` to find every pin, evidence citation, and
-claim behind them. Running `make test` fails if the ledger is structurally
-unsound: a rule with no directly read citation, a capability whose stated
-status its own claims do not justify, a missing pin, or a narrative table that
-disagrees with the ledger.
+After this work, `docs/contracts/evidence-ledger.json` records every pin,
+evidence citation, and classified claim, and `docs/flock-profiles.md` explains
+the reader profile and the separate authoring profile in prose. `make test`
+fails if the ledger does not hold together: a reference that resolves to
+nothing, a rule with no directly read citation, a missing pin, or a capability
+whose stated status its own claims do not justify.
 
-The tests check structure. They cannot check that a statement is true or that a
-citation supports it. Those remain review obligations, with a checklist in
-`Validation and acceptance`.
+The tests check that the ledger is consistent. They cannot check that a
+statement is true or that a citation supports it. Those are review obligations.
 
 A *profile* is a named set of rules and exclusions that a compatibility claim
-refers to. Both profiles here are wire profiles in the sense of design §2.1
-Table 1; library, consumer, and deployment evidence are out of scope. An
-*evidence ledger* is the structured record of the pins, evidence items, and
-classified claims that justify a profile. A *pin* is an exact upstream revision
-or package version. A *claim* is one statement about Flock behaviour,
+refers to. An *evidence ledger* is the structured record of the pins, evidence
+items, and classified claims behind a profile. A *pin* is an exact upstream
+revision or package version. A *claim* is one statement about Flock behaviour,
 classified by how well it is established.
 
-This work records evidence. It does not implement a codec, generate fixtures,
-choose a licence, or declare any capability supported. The expected honest
-outcome is that every wire-dependent reading capability is recorded as blocked,
-with the blocking gaps named. Roadmap task 1.1.1 closes when the record exists,
-validates, and is reviewed.
+This work records evidence. It implements no codec, generates no fixtures,
+chooses no licence, and declares no capability supported. The expected honest
+outcome is that every reading capability that depends on wire formats is
+recorded as blocked, with the blocking gaps named.
 
 ## Constraints
 
-- Implementation begins only after the owner approves this plan and answers
-  the decisions listed under "What the owner alone decides". Planning changes
-  this file only.
-- Murder implements Flock natively, as a binary built from Rust source in
-  this repository. It does not wrap, link, translate, or depend on upstream
-  Flock code, and never on code published under `AGPL-3.0-only`. The owner
-  stated this on 2026-12-17 (D17). No claim, capability, or route recorded here
-  may assume otherwise.
-- Reading and authoring remain separate compatibility profiles with separate
-  identifiers and separate support claims.
-- The record must not invent a wire rule. An element whose rule is not
-  documented is recorded as an open gap or an assumption, never as a known rule.
-- The record must not select a licence, decide a source or format route, or
-  judge whether evidence is sufficient to distribute a reader. Those belong to
-  roadmap task 1.1.2 and to the owner. Licence strings are recorded as
-  published facts only.
-- Evidence rules, set by the owner on 2026-12-17 (D19):
+- Implementation begins only after the owner approves this plan.
+- Murder implements Flock natively, built from Rust source in this
+  repository. It never wraps, links, translates, or depends on upstream Flock
+  code, and never on code published under `AGPL-3.0-only` (D4).
+- Evidence rules, set by the owner (D5):
   - `leynos/lody-docs` may be read and used.
-  - Lody code may be used as a correctness oracle: it may be run, and its
-    inputs and outputs observed and compared.
+  - Lody code may be used as a correctness oracle: run, with inputs and
+    outputs observed and compared.
   - Lody code must not be looked at. This plan applies the same rule to the
     packages Lody runs, including `@loro-dev/flock-wasm`: no reading,
-    unpacking, disassembling, or browsing of their contents, whether from a
-    repository, an archive, or a content delivery network such as unpkg or
-    jsDelivr. Do not follow the source links in the `leynos/lody-docs`
-    evidence index.
-  - Write every claim statement in the implementer's own words. Do not
-    transcribe upstream text that `leynos/lody-docs` quotes.
-  - Cite locations and identifiers only. Public API names such as
-    `exportFile` are identifiers and may be used. Published registry metadata
-    may be read.
-  - This task runs no oracle. Building and running one belongs to roadmap
-    task 1.2.3.
-  - If upstream text is found in a commit, stop at once and escalate. A revert
-    leaves it in history; rewriting pushed history is the owner's decision.
-- Commit no content hash that exists only to be checked. No test may assert
-  the value of a commit identifier, blob identifier, or package digest, and the
-  ledger records no package digest or document blob identifier. The owner set
-  this on 2026-12-17 (D20): such values break tests and burden maintainers
-  without protecting anything. The two git revisions that identify the pinned
-  `leynos/lody-docs` and Lody baselines stay, as data, because the roadmap
-  requires those pins and the design already states them.
-- The ledger holds no verification results. A reference fixture is not
-  verified native behaviour, and neither exists yet. Later manifests and
-  conformance reports refer to claim identifiers; the ledger does not refer to
-  them.
-- Streams transport, persistence, and scheduling stay in the host. Nothing in
-  this task adds them to Murder. Magitek is not a Murder dependency. Youxia
-  integration is out of scope; the record names Youxia only to label task
-  numbering.
-- `src/` must not change. Any validator is test-support code under `tests/`.
-  No public API is added.
-- Dependencies are authorized only as the owner selects in decision D3. Every
-  option is `[dev-dependencies]` with caret requirements. No runtime dependency
-  is authorized.
-- No single code file may exceed 400 lines (`AGENTS.md`). Every module begins
-  with a `//!` comment. Every assertion carries a diagnostic message.
+    unpacking, disassembling, or browsing their contents, and no following the
+    source links in the `leynos/lody-docs` evidence index.
+  - Write every claim in original words. Do not transcribe upstream text that
+    `leynos/lody-docs` quotes. Public API names such as `exportFile` are
+    identifiers and may be used. Published registry metadata may be read.
+  - This task runs no oracle; that belongs to roadmap task 1.2.3.
+  - If upstream text is found in a commit, stop and escalate. Rewriting pushed
+    history is the owner's decision.
+- Commit no hash that exists only to be checked (D6). No test asserts the
+  value of a commit identifier or digest, and the ledger records no package
+  digest or document blob identifier. The two git revisions that identify the
+  pinned `leynos/lody-docs` and Lody baselines stay, as data, because the
+  roadmap requires those pins and the design already states them.
+- Reading and authoring are separate profiles with separate identifiers and
+  separate claims.
+- The record invents no wire rule. An unestablished element is an open gap or
+  an assumption, never a known rule.
+- The record selects no licence and decides no route. Those belong to roadmap
+  task 1.1.2 and the owner. Licence strings are recorded as published facts.
+- The ledger holds no verification results. Later fixture manifests and
+  conformance reports refer to claim identifiers, not the reverse.
+- Streams transport, persistence, and scheduling stay in the host. Magitek is
+  not a Murder dependency. Youxia integration is out of scope.
+- `src/` does not change, and no public API is added.
+- Authorized development dependencies: `serde` with `derive`, `serde_json`,
+  `rstest`, `googletest`, and `pretty_assertions`, as `[dev-dependencies]` with
+  caret requirements. No runtime dependency.
+- No code file exceeds 400 lines. Every module begins with a `//!` comment.
+  Every assertion carries a diagnostic message (`AGENTS.md`).
 - `docs/execplans/define-native-flock-design.md` is a completed historical
-  plan and must not be edited. ADR decisions change only through the amendment
-  process in `docs/documentation-style-guide.md`.
-- `typos.toml` is generated and must not be edited by hand.
+  plan and is not edited. `typos.toml` is generated and is not edited by hand.
 - Documentation uses en-GB-oxendict spelling, 80-column prose, captioned
   tables, and no first-person prose.
-- The roadmap checkbox for 1.1.1 changes only in milestone `EP-M3`, after the
-  accepted deliverable and its evidence are complete.
+- The roadmap checkbox for 1.1.1 changes only in `EP-M3`.
 
-If satisfying the objective requires violating a constraint, stop, record the
-conflict in `Decision log`, and escalate.
+If the objective cannot be met within a constraint, stop, record the conflict in
+`Decision log`, and escalate.
 
 ## Tolerances (exception triggers)
 
 The comparison base is `origin/main` at
 `7733f3e0836934d423e9ae04bb4e77f13e21570e`. This ExecPlan file is excluded from
-every count. Limits measure net lines (additions minus deletions) and are
-enforced independently.
+every count. Limits measure net lines and are enforced independently.
 
-Classification is by whole file. Code is everything under `tests/` except
-`tests/features/`. Configuration is `Cargo.toml` and `typos.local.toml`.
-Documentation is everything else, which includes
-`docs/contracts/evidence-ledger.json` as reference data. `Cargo.lock` is
-generated: it is excluded from line counts and included in the file count.
-
-Count with this command from the repository root:
+Classification is by whole file. Code is everything under `tests/`.
+Configuration is `Cargo.toml` and `typos.local.toml`. Documentation is
+everything else, including the ledger JSON. `Cargo.lock` is generated: it is
+excluded from line counts and included in the file count.
 
 ```sh
 plan=docs/execplans/1-1-1-initial-reader-profile-and-evidence-ledger.md
 git diff --numstat origin/main...HEAD -- . ":(exclude)$plan" | awk '
   $3 == "Cargo.lock" { files++; next }
-  $3 ~ /^tests\/features\// { doc += $1 - $2; files++; next }
   $3 ~ /^tests\// { code += $1 - $2; files++; next }
   $3 == "Cargo.toml" || $3 == "typos.local.toml" { cfg += $1 - $2; files++; next }
   { doc += $1 - $2; files++ }
   END { printf "files=%d code=%d config=%d docs=%d\n", files, code, cfg, doc }'
 ```
 
-Limits under option A of decision D3:
-
-- Files: more than 28 changed non-ExecPlan files.
-- Code: more than 1,300 net lines.
-- Configuration: more than 30 net lines.
-- Documentation: more than 2,200 net lines.
-
-Under option B, the code limit is 1,000. Under option C, the code limit is 0,
-the configuration limit is 0, and the file limit is 12.
-
+- Files: more than 14 changed non-ExecPlan files.
+- Code: more than 450 net lines.
+- Configuration: more than 20 net lines.
+- Documentation: more than 1,300 net lines.
 - Interface: any change under `src/`, or any new public item.
-- Dependencies: any dependency outside the option the owner selects, any
-  runtime dependency, or a second major version of a selected crate.
-- Architecture: any need to change the replica boundary, the four-profile
-  evidence model in design §2.1, or the fixture manifest schema.
-- Evidence: any required pin that cannot be confirmed from a published source,
-  or any pin whose published value disagrees with design §2.1.
-- Vocabulary: any claim that fits none of the five classes, or any capability
-  that fits none of the elements. Stop before bending the vocabulary.
+- Dependencies: any dependency beyond those in `Constraints`.
+- Architecture: any need to change the replica boundary, the evidence model
+  in design §2.1, or the fixture manifest schema.
+- Evidence: a required pin that cannot be confirmed from a published source,
+  or that disagrees with design §2.1.
+- Vocabulary: a claim that fits none of the classes below. Stop before
+  bending the vocabulary.
 - Iterations: a gate still failing after three repair attempts.
-- Ambiguity: a claim whose classification is disputed between two classes
-  after reading the cited evidence. Record it as the weaker class and escalate;
-  do not pick the stronger class to make progress.
+- Ambiguity: a claim disputed between two classes after reading the evidence.
+  Record the weaker class and escalate.
 
-The estimate under option A is 22 files, about 950 lines of test code, about 12
-lines of configuration, and about 1,600 lines of documentation and reference
-data, of which the ledger is about 800. Each limit adds roughly 35 per cent
-contingency. The first draft estimated 17 files and 600 code lines; two
-reviewers independently counted 20 to 23 files and 900 to 1,200 lines, and the
-estimate was raised before approval. No comparable historical budget exists:
-the only earlier plan, `docs/execplans/define-native-flock-design.md`, set no
-size budget.
+The estimate is 11 files, about 300 lines of test code, about 10 lines of
+configuration, and about 950 lines of documentation, of which the ledger is
+about 700. Each limit adds roughly 40 per cent. An earlier draft budgeted 1,300
+code lines for a far larger validator; the owner asked for a ledger tested as a
+ledger, and the scope was cut before approval. The only earlier plan,
+`docs/execplans/define-native-flock-design.md`, set no size budget.
 
 ## Risks
 
 - Risk: a codec is later built on a `known-rule` that upstream documentation
-  stated but the implementation does not follow. `leynos/lody-docs` rows E-U1
-  to E-U6 cite the package README, and row E-U3 records a README that appears
-  to contradict itself on local overwrite. Severity: high. Likelihood: medium.
-  Mitigation: every evidence item records a source kind; the narrative marks
-  each known rule that rests on documentation alone; the status vocabulary has
-  no value meaning "supported"; decision D13 asks the owner whether
-  documentation alone suffices.
-- Risk: a validator that is test-only code passes a wrong ledger. Coverage
-  reports and the mutation-testing workflow both target `src/`, so neither
-  examines it. Severity: medium. Likelihood: medium. Mitigation: every
-  invariant has a seeded defect that must produce an exact expected set of
-  violations; the committed-ledger test asserts a handwritten expected status
-  for every capability; the validator is promoted for reuse no later than task
-  1.2.2.
-- Risk: adding development dependencies before task 1.2.1 pre-empts that
-  task's dependency policy, and widens `make audit`. Severity: medium.
-  Likelihood: medium. Mitigation: decision D3 puts three options to the owner;
-  `make audit` is a milestone gate.
-- Risk: the selected crates do not build or lint cleanly on
-  `nightly-2026-12-10`. `clippy::panic_in_result_fn` and `expect_used` are
-  denied, and `allow-expect-in-tests` does not cover helpers. Severity: medium.
-  Likelihood: medium. Mitigation: the `EP-P0` probe runs a throwaway scenario
-  through `make lint` and `make test` before other work.
-- Risk: the Lody pin cannot be cross-checked against Lody's own files, because
-  Lody code must not be looked at. Severity: low. Likelihood: certain.
-  Mitigation: the Lody pin's basis is recorded as inherited from
-  `leynos/lody-docs` row E-U0, and the ledger says so; the oracle in task 1.2.3
-  pins its own lockfile.
-- Risk: evidence gathering contaminates the repository with text from a
-  package published under `AGPL-3.0-only`. Severity: high. Likelihood: low.
-  Mitigation: the evidence rules, the stop-and-escalate rule, and the review
-  checklist.
-- Risk: the narrative and the JSON drift apart.
-  Severity: medium. Likelihood: high without a check. Mitigation:
-  `INV-doc-sync` compares identifier and class or status pairs, not identifiers
-  alone.
-- Risk: the vocabulary is fixed before the evidence is read and then does not
-  fit. Severity: medium. Likelihood: medium. Mitigation: `EP-M1` drafts the
-  ledger from the evidence first; the validator and the ADR follow it.
+  stated but the implementation does not follow. `leynos/lody-docs` notes one
+  passage of the package README that appears to contradict itself. Severity:
+  high. Likelihood: medium. Mitigation: each evidence item records its source
+  kind; the narrative says plainly that no rule is confirmed by executed
+  behaviour; no status means "supported".
+- Risk: the checks pass a ledger whose statements are wrong.
+  Severity: medium. Likelihood: medium. Mitigation: the review checklist in
+  `Validation and acceptance`; the plan does not claim the tests cover truth.
+- Risk: the new development dependencies do not build or lint cleanly on
+  `nightly-2026-12-10`, where `expect_used` and `panic_in_result_fn` are
+  denied. Severity: low. Likelihood: medium. Mitigation: `EP-M2` adds them
+  first and runs `make lint`, `make test`, and `make audit` before writing
+  checks.
+- Risk: evidence gathering carries upstream text into the repository.
+  Severity: high. Likelihood: low. Mitigation: the evidence rules and the
+  review checklist.
+- Risk: the vocabulary does not fit the evidence.
+  Severity: medium. Likelihood: medium. Mitigation: `EP-M1` writes the ledger
+  from the evidence before any check is written.
 
 ## Progress
 
-- [x] (2026-12-17) Reconnaissance, upstream evidence check, and initial draft.
-- [x] (2026-12-17) Expert-panel design review received and applied.
-- [ ] Plan approved by the owner, with decisions D3, D7, D13, and D15.
-- [ ] `EP-P0` dependency and lint feasibility probe (options A and B only).
+- [x] (2026-12-17) Reconnaissance, upstream evidence check, and first draft.
+- [x] (2026-12-17) Expert-panel design review applied.
+- [x] (2026-12-17) Owner directions applied: native-only, evidence rules, no
+  check-only hashes, proportionate testing. Seven upstream gap issues filed.
+- [ ] Plan approved by the owner.
 - [ ] `EP-M1` recorded pins, evidence, claims, and profile narrative.
-- [ ] `EP-M2` ledger validator with rejected defects (options A and B only).
-- [ ] `EP-M3` decision record, documentation closure, and roadmap checkbox.
+- [ ] `EP-M2` ledger consistency checks.
+- [ ] `EP-M3` documentation closure and roadmap checkbox.
 
 ## Surprises & discoveries
 
 - Observation: the npm registry publishes `@loro-dev/flock-wasm` 0.5.0 under
-  `AGPL-3.0-only`, while `loro-repo` 0.25.0 and `@loro-dev/streams-crdt` 0.20.0
-  are `MIT`. Murder's `Cargo.toml` declares `ISC`. Evidence: registry metadata
-  read on 2026-12-17 (see `Artefacts and notes`). Impact: none on this task's
-  scope, which records facts only. It is a direct input to task 1.1.2 and
-  motivates the evidence rules.
-- Observation: `leynos/lody-docs` publishes no licence, and its evidence index
-  quotes short passages from the `@loro-dev/flock-wasm` README. Evidence: panel
-  reviewer's read of the repository at the pin. Impact: decision D14 records
-  the owner's answer; the evidence rules forbid transcribing those quotations.
+  `AGPL-3.0-only` and describes it as bindings for an upstream Rust library.
+  That library is not published as a crate, and its repository is not publicly
+  readable. `loro-repo` 0.25.0 and `@loro-dev/streams-crdt` 0.20.0 are `MIT`.
+  Evidence: registry metadata read on 2026-12-17. Impact: led to D4 and D5. The
+  ledger records the licence strings as facts for roadmap task 1.1.2.
 - Observation: no repository document names the "Streams adapter" that the
   roadmap requires 1.1.1 to pin. Evidence: `leynos/lody-docs` evidence row
-  E-U14 identifies the Flock adapter as `dist/flock.js` inside
-  `@loro-dev/streams-crdt` 0.20.0. Impact: decision D4 fixes the meaning.
+  E-U14 identifies the Flock adapter module inside `@loro-dev/streams-crdt`
+  0.20.0. Impact: D3.
+- Observation: `leynos/lody-docs` leaves the tuple-key encoding, both payload
+  formats, the clock representation, the version summaries, and the stream
+  framing undescribed. Evidence: its Flock documents on `main`, read on
+  2026-12-17. Impact: seven issues filed there; see `Artefacts and notes`.
 - Observation: `docs/murder-design.md` Table 6 cites Youxia's task numbers
-  1.1.1, 1.1.2, and 1.1.3, which collide with Murder's own roadmap numbers.
-  Evidence: `docs/murder-design.md` §10. Impact: the new record prefixes every
-  foreign task number with its repository. Rewording Table 6 is out of scope.
-- Observation: `docs/users-guide.md` still describes the template project and
-  makes no compatibility statement. Evidence: `docs/users-guide.md` opening
-  section. Impact: `EP-M3` adds a short compatibility section only.
-- Observation: the first push of this branch travelled over HTTPS, because the
-  session injects `GIT_CONFIG_*` rules that rewrite SSH URLs. Evidence: the
-  push output named an HTTPS remote. Impact: pushes must use an environment
-  with those variables removed.
+  1.1.1 to 1.1.3, which collide with Murder's own. Evidence: design §10.
+  Impact: the new record prefixes foreign task numbers with their repository.
+- Observation: the session rewrites SSH remotes to HTTPS through injected
+  `GIT_CONFIG_*` variables. Evidence: the first push named an HTTPS remote.
+  Impact: pushes use an environment with those variables removed.
 
 ## Decision log
 
-- D1. Decision: record the profiles as two artefacts, a structured ledger at
-  `docs/contracts/evidence-ledger.json` and a narrative at
-  `docs/flock-profiles.md`. The JSON is normative. The narrative explains it
-  and repeats each identifier with its class or status. Rationale: later tasks
-  cite claims by identifier, and a prose-only record cannot be checked for
-  unsourced rules. The panel examined a Markdown-only record, TOML, a JSON
-  Schema without code, and extending the fixture manifest. It rejected each:
-  the manifest records per-corpus provenance, not per-profile claims, and JSON
-  matches `docs/contracts/` precedent. Date/Author: 2026-12-17, planning agent;
-  confirmed by the panel.
-- D2. Decision: use five claim classes: `known-rule`, `assumption`,
-  `open-gap`, `unsupported`, and `murder-policy`. Rationale: the roadmap names
-  known rules, assumptions, and unsupported cases. An unresolved required
-  element is none of those, so `open-gap` keeps it from being filed as an
-  assumption. A Murder decision is not upstream knowledge, so `murder-policy`
-  keeps it from being laundered into a known rule. The panel judged five to be
-  right. Date/Author: 2026-12-17, planning agent; confirmed by the panel.
-- D3. Decision (owner must choose): how the ledger is validated in this task.
-  - Option A, as the task brief requests: a test-support validator with
-    `serde`, `serde_json`, `rstest`, `rstest-bdd` and its macros crate,
-    `googletest`, and `pretty_assertions`.
-  - Option B, slim: the same validator with `serde`, `serde_json`, and
-    `rstest` only, and no feature file.
-  - Option C, documentation-only: the ledger, the narrative, and a reviewer
-    checklist now; the validator is built in task 1.2.2 after task 1.2.1 sets
-    the dependency policy.
-
-  Rationale: the brief asks for `rstest`, `rstest-bdd`, `googletest`, and
-  `pretty_assertions` where applicable, which is option A. The panel's
-  alternatives reviewer recommended option C as the default: it does not
-  pre-empt task 1.2.1, avoids writing a validator that is then moved, and tests
-  the vocabulary against real evidence first. Its cost is that until task
-  1.2.2, referential integrity and the direct-evidence rule rest on review
-  alone, and the only expected editor in that window is task 1.1.2. The
-  planning agent's recommendation is option A, because the ledger's main
-  failure mode is silent and the checks are cheap; option B is acceptable if
-  dependency count matters more than behavioural scenarios. The milestones
-  below state what each option removes. Date/Author: 2026-12-17, planning agent
-  and panel; owner to choose.
-- D4. Decision: "Streams adapter" means the Flock adapter module
-  `dist/flock.js` in `@loro-dev/streams-crdt` 0.20.0. Its pin records the
-  package version and the module path. The package's exact dependency
-  `@loro-dev/streams-client` is recorded as an auxiliary pin, outside the five
-  required roles. Rationale: `leynos/lody-docs` row E-U14 shows this module
-  choosing the snapshot and update export calls. Date/Author: 2026-12-17,
-  planning agent; model corrected after review.
-- D5. Decision (superseded by D19): hold a no-copy rule until task 1.1.2
-  records the route. Rationale: it preserves every route option at no cost to
-  this task. The panel tightened it to forbid transcribing quotations and
-  browsing package contents through content delivery networks. Date/Author:
-  2026-12-17, planning agent and panel; owner to confirm.
-- D6. Decision: no Verus proof, no Kani harness, and no `proptest` property
-  in this task. See `Formal verification decision`. Rationale: every obligation
-  is a finite structural check over one small file, and the one derivation
-  function has 15 valid cases that a table enumerates completely. The panel
-  agreed this is proportionate. Date/Author: 2026-12-17, planning agent;
-  confirmed by the panel.
-- D7. Decision (needs owner approval): record the ledger approach as proposed
-  ADR-0005, "Record compatibility claims in a validated evidence ledger",
-  written last, in `EP-M3`, once the vocabulary has met the evidence.
-  Rationale: the claim classes, the lifecycle rule, and the field table bind
-  every later task, and `AGENTS.md` asks for an ADR when a decision is
-  substantive. One reviewer asked whether a fifth proposed ADR is warranted
-  before the ledger has had an amendment; the owner decides. Under option C the
-  title drops "validated". Date/Author: 2026-12-17, planning agent; owner to
-  confirm.
-- D8. Decision: capability status is derived, and so is the list of claims a
-  capability depends on. A capability names elements. Its required claims are
-  every claim of those elements that applies to its profile and is not
-  `unsupported`. The ledger states a status, and the check rejects it unless it
-  equals the derived one. The statuses are `blocked`, `assumption-dependent`,
-  and `rules-recorded`. None means "supported". Rationale: the first draft let
-  an author hand-pick required claims, which moves the unsupported assertion
-  into the list. The panel also judged the earlier name `evidence-complete` to
-  read as "supported". Date/Author: 2026-12-17, panel.
-- D9. Decision: no JSON Schema file for the ledger. The shape contract is a
-  field table in ADR-0005 and, under options A and B, typed deserialization
-  that rejects unknown fields. The ledger carries `ledgerVersion`. Rationale: a
-  schema would be a second definition with no repository gate. The panel
-  required the version marker and a shape definition that readers outside the
-  test module can see. Date/Author: 2026-12-17, planning agent and panel.
-- D10. Decision: no `insta` snapshot.
-  Rationale: the ledger has one output format, and the JSON file is itself the
-  reviewed artefact; `git diff` already shows every claim change. Date/Author:
+- D1. Decision: two artefacts. `docs/contracts/evidence-ledger.json` is the
+  normative record. `docs/flock-profiles.md` explains it in prose and does not
+  repeat its rows. Rationale: later tasks cite claims by identifier, and a
+  prose-only record cannot be checked for unsourced rules. Mirroring every row
+  into Markdown would need a second check to keep the copies aligned, for no
+  gain. Date/Author: 2026-12-17, planning agent, after panel review.
+- D2. Decision: five claim classes: `known-rule`, `assumption`, `open-gap`,
+  `unsupported`, and `murder-policy`. Rationale: the roadmap names known rules,
+  assumptions, and unsupported cases. `open-gap` keeps an unresolved required
+  element from being filed as an assumption. `murder-policy` keeps a Murder
+  decision from passing as upstream knowledge. A `known-rule` means "stated by
+  upstream material that was read directly", not "confirmed by executed
+  behaviour"; each evidence item records its source kind so the difference
+  stays visible. Date/Author: 2026-12-17, planning agent, after panel review.
+- D3. Decision: "Streams adapter" means the Flock adapter module in
+  `@loro-dev/streams-crdt` 0.20.0. Its pin records the package version and
+  module path. Rationale: `leynos/lody-docs` row E-U14. Date/Author:
   2026-12-17, planning agent.
-- D11. Decision: the validator reports every violation, and each seeded
-  defect asserts the exact expected set of violations, which may hold more than
-  one. Rationale: removing a pin also dangles its evidence references.
-  Demanding exactly one violation would force a contorted fixture or a
-  short-circuiting validator. Date/Author: 2026-12-17, panel.
-- D12. Decision: pins, claims, and capabilities bind to profile identifiers.
-  Each profile carries a lifecycle, `candidate` or `frozen`, and a revision
-  number. While a profile is `candidate`, its claims may be reclassified as
-  evidence arrives, and each amendment raises the revision. Its pins never
-  change: a different upstream version needs a new profile identifier. Once
-  `frozen`, any rule change needs a new identifier. Freezing belongs to the
-  task that qualifies the profile, not to this one. Rationale: the replica
-  boundary makes a format profile immutable, yet tasks 1.1.2 and 1.2.3 must
-  turn open gaps into rules. The first draft's model could not hold a second
-  profile and did not say which edits keep an identifier. Date/Author:
-  2026-12-17, panel.
-- D13. Decision (owner must confirm): a `known-rule` means "stated by cited
-  upstream material that was read directly". It does not mean confirmed by
-  executed behaviour. Each evidence item records its source kind, and the
-  narrative marks known rules that rest on documentation alone. Rationale: the
-  roadmap's term is "known rules", and almost all available evidence is
-  documentation or package reading. The stricter alternative forbids
-  `known-rule` on documentation alone, which would leave the class nearly empty
-  until the oracle exists in task 1.2.3. Date/Author: 2026-12-17, panel; owner
-  to confirm.
-- D14. Decision (resolved): findings in `leynos/lody-docs` may be paraphrased
-  and cited in this repository. Rationale: the owner confirmed on 2026-12-17
-  that the copyright in `leynos/lody-docs` belongs to the owner, except for
-  upstream code snippets it quotes. No licence file is needed for this use,
-  because both repositories have the same copyright holder. The exception
-  matters: quoted upstream material inside `leynos/lody-docs` stays under the
-  evidence rules. The owner also authorized adding a CC0 dedication there if
-  needed; none was pushed, and any such dedication must exclude the quoted
-  upstream material. Date/Author: 2026-12-17, owner.
-- D15. Decision: the workspace metadata store (`<workspaceId>:meta`) is
-  recorded as `unsupported` in both profiles, with a statement that its
-  representation is unresolved and belongs to consumer qualification.
-  Rationale: design §5.2 and §11 leave it open and outside the initial Flock
-  reader. Recording it as an open gap would block reading capabilities it does
-  not affect. A reviewer queried this; the owner may overrule. Date/Author:
-  2026-12-17, planning agent.
-- D16. Decision: task 1.1.2 may amend the candidate ledger, reclassifying
-  claims and raising the revision. Its route and licence decision live in its
-  own record, which cites claim identifiers. Rationale: the panel noted the
-  first draft gave task 1.1.2 no write path. Date/Author: 2026-12-17, panel.
-
-- D17. Decision (owner direction): Murder is a native Rust implementation
-  built from its own source. Wrapping or depending on upstream Flock code is
-  excluded, and `AGPL-3.0-only` code is excluded outright. Rationale: the owner
-  stated this on 2026-12-17 after planning found that the npm package describes
-  itself as bindings for an upstream Rust library whose source is not publicly
-  readable. This narrows task 1.1.2 to recording an independent format route;
-  obtaining or wrapping the upstream library is not an option for it to weigh.
+- D4. Decision (owner): Murder is native-only. Wrapping or depending on
+  upstream Flock code is excluded, and `AGPL-3.0-only` code is excluded
+  outright. Rationale: owner direction. Roadmap task 1.1.2 therefore records an
+  independent format route; it does not weigh obtaining the upstream library.
   Date/Author: 2026-12-17, owner.
-- D18. Decision: each open gap that upstream documentation must close cites
-  its `leynos/lody-docs` issue. The ledger's `open-gap` claims carry an
-  optional tracker reference for this. Rationale: the owner asked for gaps in
-  `leynos/lody-docs` to be raised as issues, and seven were filed on
-  2026-12-17; see `Artefacts and notes`. A gap with a tracker is still a gap
-  and still blocks its capabilities. Date/Author: 2026-12-17, owner and
-  planning agent.
-
-- D19. Decision (owner ground rules): `leynos/lody-docs` may be used; Lody
-  code may be used as a correctness oracle; Lody code must not be looked at.
-  Rationale: the owner set these on 2026-12-17. They replace the provisional
-  no-copy rule of D5 with a clean-room rule: knowledge of Flock reaches Murder
-  through `leynos/lody-docs` and through observed oracle behaviour only. The
-  plan reads "Lody code" as including the packages Lody runs, which is the
-  stricter reading; the owner may relax it. Host check H3, which read Lody's
-  lockfile, was removed. Date/Author: 2026-12-17, owner.
-
-- D20. Decision (owner direction): commit no hash of a document or of code
-  that serves only to be checked by a test. Rationale: the owner set this on
-  2026-12-17. The plan had a test asserting hard-coded pin values, a recorded
-  blob identifier for the upstream evidence index, package integrity digests,
-  and a commit reference on each Murder-decision evidence item. All four are
-  removed. Pin immutability now rests on the lifecycle rule and review, not on
-  a test. Date/Author: 2026-12-17, owner.
-
-Panel verdict, 2026-12-17: revise. The data shape was judged sound. The model,
-the status table, the evidence rules, the host checks, the milestone order, and
-the budgets needed rework, and the dependency question had to be put to the
-owner. This revision applies those findings.
+- D5. Decision (owner): `leynos/lody-docs` may be used; Lody code may be run
+  as a correctness oracle; Lody code must not be looked at. Rationale: owner
+  direction. The plan reads "Lody code" as including the packages Lody runs,
+  which is the stricter reading; the owner may relax it. The owner also
+  confirmed that `leynos/lody-docs` is the owner's copyright apart from the
+  upstream snippets it quotes, so its findings may be paraphrased here.
+  Date/Author: 2026-12-17, owner.
+- D6. Decision (owner): commit no hash of a document or of code that serves
+  only to be checked. Rationale: owner direction: such values break tests and
+  burden maintainers without protecting anything. Date/Author: 2026-12-17,
+  owner.
+- D7. Decision (owner): test the ledger as a ledger. One small test target
+  checks that the committed ledger is consistent, with a short table for the
+  status rule and one seeded fault per check. It uses `rstest`, `googletest`,
+  and `pretty_assertions`. No behaviour-driven feature file, property test,
+  snapshot, model check, or proof. Rationale: owner direction, replacing an
+  earlier draft that proposed a validator with an exhaustive defect table,
+  exact violation sets, a Markdown parser, and scenarios. A ledger has no
+  behaviour to describe in scenarios and no input space to generate over.
+  Date/Author: 2026-12-17, owner.
+- D8. Decision: a capability names the elements it depends on. Its required
+  claims are every claim of those elements that applies to its profile and is
+  not `unsupported`. Its status is derived from them: `blocked`,
+  `assumption-dependent`, or `rules-recorded`. None means "supported".
+  Rationale: a hand-picked claim list would let an author leave a gap out.
+  Date/Author: 2026-12-17, panel.
+- D9. Decision: each profile carries a lifecycle, `candidate` or `frozen`,
+  and a revision number. While `candidate`, claims may be reclassified as
+  evidence arrives, raising the revision. Pins never change under an existing
+  identifier. Once `frozen`, any rule change needs a new identifier. Roadmap
+  task 1.1.2 may amend the candidate ledger. Rationale: the replica boundary
+  makes a format profile immutable, yet later tasks must turn gaps into rules.
+  This is a rule for maintainers and reviewers; D6 rules out a test that pins
+  the values. Date/Author: 2026-12-17, panel.
+- D10. Decision: no new ADR. The approach is recorded in design §2 and the
+  developers' guide. Rationale: the ledger refines the evidence model that
+  design §2 already sets out; it does not change an architectural choice. The
+  owner may ask for an ADR. Date/Author: 2026-12-17, planning agent.
+- D11. Decision: the workspace metadata store (`<workspaceId>:meta`) is
+  recorded as `unsupported` in both profiles. Rationale: design §5.2 and §11
+  place it outside the initial Flock reader, and `leynos/lody-docs` issue 2
+  already tracks its representation. Recording it as an open gap would block
+  reading capabilities it does not affect. Date/Author: 2026-12-17, planning
+  agent.
+- D12. Decision: an open gap that upstream documentation must close cites its
+  `leynos/lody-docs` issue. Rationale: the owner asked for those gaps to be
+  raised as issues. A gap with a tracker still blocks its capabilities.
+  Date/Author: 2026-12-17, owner and planning agent.
 
 ## Outcomes & retrospective
 
@@ -443,557 +281,334 @@ reconciling discoveries with the artefacts in `Conformance basis`.
 ## Context and orientation
 
 The inspected base is `origin/main` at
-`7733f3e0836934d423e9ae04bb4e77f13e21570e`. All paths are relative to the
+`7733f3e0836934d423e9ae04bb4e77f13e21570e`. Paths are relative to the
 repository root.
 
-The crate is a template. `src/lib.rs` holds a placeholder `greet()` function.
+The crate is a template. `src/lib.rs` holds a placeholder function.
 `tests/stub.rs` holds one disposable test whose header says to delete it once
 real tests exist. `Cargo.toml` declares package `murder` 0.1.0, edition 2024,
-licence `ISC`, an empty `[dependencies]` table, and no development
-dependencies. It denies `clippy::unwrap_used`, `clippy::expect_used`,
-`clippy::indexing_slicing`, `clippy::panic_in_result_fn`, and `missing_docs`,
-and forbids `unsafe_code`. The toolchain is `nightly-2026-12-10`
-(`rust-toolchain.toml`), which uses the Polonius borrow checker by default; see
-`docs/polonius.md`. This task writes no borrow-sensitive code.
+no dependencies, and denies `clippy::unwrap_used`, `clippy::expect_used`,
+`clippy::indexing_slicing`, `clippy::panic_in_result_fn`, and `missing_docs`.
+The toolchain is `nightly-2026-12-10`, which uses the Polonius borrow checker;
+see `docs/polonius.md`. This task writes no borrow-sensitive code. The
+repository has no Kani or Verus tooling.
 
-There are no Kani or Verus targets, pin files, or `check-cfg` entries. There
-are no feature files, snapshots, or fixtures under `tests/`.
+The documents that govern this task are these.
 
-The relevant documents are these.
+- `docs/roadmap.md` defines task 1.1.1. Tasks 1.2.1, 1.2.2, 1.3.1, and 2.1.1
+  require it directly. Task 1.1.2 requires it and owns the format route and
+  licence decision. No task is ticked, and none of 1.1.1's deliverables exists.
+- `docs/murder-design.md` §2.1 states the pins and four kinds of evidence
+  (wire, library, consumer, deployment). §2.2 lists the unresolved gaps. §4
+  states the data model, §7 authoring, and §11 the open decisions.
+- `docs/contracts/replica-boundary.md` §1 defines a format profile as an
+  immutable identifier for the key, clock, snapshot, delta, and version-summary
+  rules, including unsupported cases. §6 lists the initial consumer contract:
+  snapshot import, delta import, merge, tuple and prefix reads, tombstones,
+  both version summaries, bounded changes, and typed failure.
+- `docs/contracts/fixture-manifest.example.json` uses the profile identifier
+  `lody-flock-0.5.0-reader-candidate`.
+- `docs/repository-layout.md` omits `docs/contracts/` and `docs/execplans/`
+  and still names `tests/stub.rs`.
 
-- `docs/roadmap.md` defines task 1.1.1 and its dependants. Tasks 1.2.1, 1.2.2,
-  1.3.1, and 2.1.1 require 1.1.1 directly. Task 1.1.2 requires 1.1.1 and owns
-  the source or format route and the licence decision. No task is ticked, and
-  none of 1.1.1's deliverables exists in the tree.
-- `docs/murder-design.md` §2.1 states the current pins and four evidence
-  profiles: wire, library, consumer, and deployment. §2.2 lists the unresolved
-  gaps. §4 states the data model. §7 covers authoring. §9 names validation
-  obligations V1 to V10. §11 lists open decisions.
-- `docs/contracts/replica-boundary.md` §1 defines "format profile" as an
-  immutable identifier for the recovered key, clock, snapshot, delta, and
-  version-summary rules, including unsupported cases. §6 lists the initial
-  consumer contract: binary snapshot import, JSON delta import, merge, tuple
-  and prefix reads, tombstones, both version summaries, bounded changes, and
-  typed failure.
-- `docs/contracts/fixture-manifest.schema.json` and
-  `docs/contracts/fixture-manifest.example.json` describe corpus provenance.
-  The example uses `profileId` `lody-flock-0.5.0-reader-candidate`, status
-  `planned`, and no cases.
-- `docs/adrs/adr-0001` to `adr-0004` are proposed ADRs. ADR-0004 sequences the
-  reader before authoring.
-- `docs/documentation-style-guide.md` governs ADR format, tables, captions,
-  and the contents index. `docs/repository-layout.md` describes directories but
-  omits `docs/contracts/` and `docs/execplans/`, and still names
-  `tests/stub.rs`.
-
-The pinned upstream evidence is `leynos/lody-docs` at
+The upstream evidence is `leynos/lody-docs` at
 `fce1be8092f7db763598e986fc96288fe94302c8`, directory `docs/flock-protocol/`.
-Its evidence index (`evidence.md`) gives each cited source an identifier such
-as E-U14 and a basis: "Read" (lines read directly), "Checked" (reported, then
-read to confirm), or "Reported" (not independently re-read). It states that the
-upstream Flock repositories were not publicly readable, so statements about
-upstream libraries come from the published npm packages. The documents to read
-during implementation are `README.md`, `data-model.md`, `replication.md`,
-`observations.md`, `evidence.md`, and `formal-model.md` at that revision.
+Its evidence index gives each cited source an identifier such as E-U14 and a
+basis: "Read", "Checked" (reported, then read to confirm), or "Reported" (not
+re-read). Read `README.md`, `data-model.md`, `replication.md`,
+`observations.md`, and `evidence.md` there. Do not follow its links into Lody
+or package source.
 
-The gates, all Makefile targets, are these. `make check-fmt` checks Rust and
-Markdown formatting. `make lint` runs YAML, workflow, and shell linters, then
-`cargo doc`, Clippy, and Whitaker with warnings denied. `make typecheck` runs
-`cargo check`. `make test` runs nextest when available, then doctests.
-`make test-ui` runs `tests/compile_*.rs` targets and is a no-op today.
-`make test-workflow-contracts` runs the pinned CV-005 checker. `make audit` runs
-`cargo audit`. `make markdownlint` runs `markdownlint-cli2` and then
-`make spelling`. `make nixie` validates Mermaid diagrams. `make fmt` applies
-formatting. There is no `make kani`, `make verus`, or other proof target.
-`make spelling` enumerates files with `git ls-files`, so new files must be
-staged before its result can be trusted.
+The gates are Makefile targets: `make check-fmt`, `make lint`, `make typecheck`,
+`make test`, `make test-ui` (a no-op today), `make test-workflow-contracts`,
+`make audit`, `make markdownlint` (which also runs spelling), and `make nixie`.
+`make fmt` applies formatting. There is no proof target. Spelling enumerates
+files with `git ls-files`, so stage new files first. Continuous integration
+runs on pull requests only and does not run `make nixie` or `make typecheck`.
 
-Continuous integration (`.github/workflows/ci.yml`) triggers on pull requests
-only. It runs `make check-fmt`, Markdown lint, `make test-workflow-contracts`,
-`make spelling`, `make audit`, `make lint`, `make test-ui`, and a coverage
-action that executes the tests. It does not run `make nixie` or
-`make typecheck`, so those are local gates only. Coverage and the
-mutation-testing workflow examine `src/`, not `tests/`.
-
-Relevant skills for the implementer: `execplans`, `rust-router`,
-`rust-unit-testing`, `rust-errors`, `rust-verification`, `nextest`,
-`arch-decision-records`, `arch-supply-chain`, `en-gb-oxendict`, `firecrawl-mcp`
-for upstream pages, and `codegraph-mcp` for code navigation. The `kani` and
-`verus` skills were loaded during planning and are not needed; see D6.
-Reference guides: `docs/rust-testing-with-rstest-fixtures.md`,
-`docs/reliable-testing-in-rust-via-dependency-injection.md`, and
-`docs/rust-doctest-dry-guide.md`. This task reads no environment variable and
-adds no doctest.
-
-Budget survey: the ledger needs six pins, about 30 evidence items, about 45
-claims, and 12 capabilities. The narrative mirrors about 90 identifiers. Under
-options A and B the test target needs a typed model, a derivation, about ten
-invariant functions, a defect table of more than twenty cases, and agreement
-tests. Six existing documents need short additions.
+Skills for the implementer: `execplans`, `rust-router`, `rust-unit-testing`,
+`en-gb-oxendict`, and `firecrawl-mcp` for upstream pages. The `kani` and
+`verus` skills were consulted during planning and do not apply; see
+`Formal verification decision`. Reference guide:
+`docs/rust-testing-with-rstest-fixtures.md`. This task reads no environment
+variable and adds no doctest.
 
 ## Conformance basis
 
-Upstream artefacts, all at base revision `7733f3e`:
-
-- `docs/roadmap.md`, task 1.1.1 and step 1.1.
-- `docs/murder-design.md`, §§1, 2, 4, 7, 9, and 11. Status: proposed.
-- `docs/contracts/replica-boundary.md`, §§1 and 6. Status: proposed.
-- ADR-0001 and ADR-0004. Status: proposed.
-- `docs/documentation-style-guide.md` and `AGENTS.md`.
-
-There is no Terms of Reference document.
-
-Requirements derived from them:
+Upstream artefacts at base revision `7733f3e`: `docs/roadmap.md` task 1.1.1 and
+step 1.1; `docs/murder-design.md` §§1, 2, 4, 7, and 11;
+`docs/contracts/replica-boundary.md` §§1 and 6; ADR-0001 and ADR-0004;
+`AGENTS.md`. There is no Terms of Reference document.
 
 - `REQ-pins`: the record pins Lody, `lody-docs`, Flock, `loro-repo`, and the
   Streams adapter (roadmap 1.1.1).
 - `REQ-elements`: the record enumerates required snapshots, deltas, keys,
   clocks, and version summaries (roadmap 1.1.1), and tombstones (design §4.1).
 - `REQ-classes`: the record distinguishes known rules, assumptions, and
-  unsupported cases (roadmap 1.1.1).
-- `REQ-separate-claims`: reading and authoring have separate support claims
-  (roadmap 1.1.1; ADR-0004).
+  unsupported cases, and invents no rule (roadmap 1.1.1 and phase 1 preamble).
+- `REQ-separate-claims`: reading and authoring have separate claims (roadmap
+  1.1.1; ADR-0004).
 - `REQ-isolate-gaps`: each gap is tied to the capabilities it blocks (roadmap
   step 1.1).
-- `REQ-no-invention`: no wire rule is invented and no licence is selected
-  (roadmap phase 1 preamble; design §2.2).
-- `REQ-fixture-vs-native`: reference fixtures stay distinct from verified
-  native behaviour (design §2.1 Table 1; replica boundary §6).
-- `REQ-immutable-profile`: a profile identifier is immutable (replica boundary
-  §1).
-- `REQ-provenance`: source, format, and licence evidence is pinned for each
-  element, so task 1.1.2 can separate claims by the package they derive from
-  (design §2.2).
-
-Observed gaps in the base tree:
-
-- `GAP-adapter-unnamed`: the Streams adapter is not identified.
-- `GAP-licence-facts`: no published licence is recorded for any pin.
-- `GAP-claims-unclassified`: rules, guesses, and exclusions are mixed in prose.
-- `GAP-authoring-claim`: no authoring profile identifier or claim exists.
-
-Trace:
+- `REQ-provenance`: each claim's evidence names the source it is about, so
+  roadmap task 1.1.2 can separate claims by originating package (design §2.2).
 
 ```plaintext
-REQ-pins, GAP-adapter-unnamed, GAP-licence-facts
-  -> EP-M1 -> host check H1; EP-M2 -> INV-pins-complete
-REQ-elements -> EP-M1 -> EP-M2 INV-element-coverage
-REQ-classes, REQ-no-invention, GAP-claims-unclassified
-  -> EP-M1 review checklist; EP-M2 INV-known-needs-direct, INV-refs-resolve
-REQ-separate-claims, GAP-authoring-claim
-  -> EP-M1 -> EP-M2 INV-profile-separation
-REQ-isolate-gaps -> EP-M1 -> EP-M2 INV-gap-attached, INV-status-derived
-REQ-provenance -> EP-M1 -> EP-M2 INV-refs-resolve (subject and reporter pins)
-REQ-fixture-vs-native -> EP-M1 narrative banner; no verification field (D8)
-REQ-immutable-profile -> EP-M3 ADR-0005 lifecycle rule; review checklist
+REQ-pins             -> EP-M1 ledger pins, host check H1 -> EP-M2 pins check
+REQ-elements         -> EP-M1 claims                     -> EP-M2 coverage check
+REQ-classes          -> EP-M1 claims, review checklist   -> EP-M2 evidence check
+REQ-separate-claims  -> EP-M1 two profiles               -> EP-M2 references check
+REQ-isolate-gaps     -> EP-M1 capabilities               -> EP-M2 gap and status checks
+REQ-provenance       -> EP-M1 evidence subject and reporter -> review checklist
 ```
-
-Under option C, each `EP-M2` item above is discharged by the review checklist
-and deferred as an executable check to roadmap task 1.2.2.
 
 ## Verification plan
 
 ### Abstract model
 
-A ledger has a version number and five finite sets. Keys use camelCase, as the
-fixture manifest does.
+The ledger is one JSON document with camelCase keys and a `ledgerVersion`.
 
-- Profiles: each has an identifier, a kind (`reader` or `authoring`), a
-  lifecycle (`candidate` or `frozen`), and a revision number.
-- Pins: each has a role, the profile identifiers it serves, a kind
-  (`git-revision` or `npm-package`), a name, a revision or version, an optional
-  module path, a published licence string or `not-published`, and a retrieval
-  date. The required roles are `lody`, `lody-docs`, `flock`, `loro-repo`, and
-  `streams-adapter`. Auxiliary roles, such as `streams-client`, are allowed.
-- Evidence items: each has an identifier, a subject (a pin role, or a path in
-  this repository for a Murder decision), an optional reporter pin (`lody-docs`
-  when the item is one of its rows), a locator, an optional upstream identifier
-  such as E-U14, a basis, and a source kind. The bases are `upstream-read`,
-  `upstream-checked`, `upstream-reported`, `registry-metadata`, and
-  `murder-decision`. The source kinds are `documentation`, `type-declaration`,
-  `implementation-source`, `executed-behaviour`, `registry-metadata`, and
-  `murder-design`.
-- Claims: each has an identifier, an element, a non-empty set of profile
-  identifiers, a class from D2, a statement, and evidence references. An
-  `open-gap` that applies to both a reader and an authoring profile also
-  carries a justification, and any `open-gap` may carry a tracker reference.
-  The elements are `snapshot`, `delta`, `tuple-key`, `clock`, `tombstone`,
-  `version-summary`, `merge`, `value`, `change`, `failure`, and `scope`.
-- Capabilities: each has an identifier, one profile identifier, a non-empty
-  list of elements, and a stated status.
+- Profiles: identifier, kind (`reader` or `authoring`), lifecycle, revision.
+- Pins: role, kind (`git-revision` or `npm-package`), name, revision or
+  version, optional module path, published licence or `not-published`, and
+  retrieval date. The required roles are `lody`, `lody-docs`, `flock`,
+  `loro-repo`, and `streams-adapter`.
+- Evidence items: identifier, subject (a pin role, or a path and section in
+  this repository for a Murder decision), optional reporter (`lody-docs` when
+  the item is one of its rows), locator, optional upstream identifier, basis
+  (`upstream-read`, `upstream-checked`, `upstream-reported`,
+  `registry-metadata`, or `murder-decision`), and source kind (`documentation`,
+  `type-declaration`, `implementation-source`, `executed-behaviour`,
+  `registry-metadata`, or `murder-design`).
+- Claims: identifier, element, the profiles it applies to, class, statement,
+  evidence references, and an optional tracker for an open gap. The elements are
+  `snapshot`, `delta`, `tuple-key`, `clock`, `tombstone`, `version-summary`,
+  `merge`, `value`, `change`, `failure`, and `scope`.
+- Capabilities: identifier, profile, a list of elements, and a stated status.
 
-A capability's required claims are derived: every claim whose element is in the
-capability's list, that applies to the capability's profile, and whose class is
-not `unsupported`.
-
-The status derivation ranks the four requirement classes and takes the worst:
+A capability's required claims are derived as D8 states. Its status is the
+worst of their classes:
 
 ```plaintext
-derive(classes) =
-  blocked               if open-gap is present
-  assumption-dependent  else if assumption is present
-  rules-recorded        else (only known-rule and murder-policy present)
+blocked               if any required claim is an open-gap
+assumption-dependent  else if any is an assumption
+rules-recorded        else (only known-rule and murder-policy)
 ```
-
-It is defined on non-empty sets of the four classes `known-rule`,
-`murder-policy`, `assumption`, and `open-gap`. A capability with no required
-claim is a violation, not a status. An `unsupported` claim is an exclusion of a
-profile and never a requirement. Malformed input, an unknown field, or an
-unknown enumeration value fails deserialization and is a shape violation.
 
 ### Invariants and lemmas
 
-- `INV-pins-complete`: for each profile, the five required roles each appear
-  exactly once among the pins serving it. A git pin has a 40-digit hexadecimal
-  revision. A package pin has a version. Every pin has a retrieval date and a
-  licence value. The check is on shape only; no test asserts a pin's value.
-- `INV-refs-resolve`: identifiers are unique within their set, and every
-  reference resolves: pin to profile, evidence to subject and reporter pin,
-  claim to profile and evidence, capability to profile.
-- `INV-known-needs-direct`: a `known-rule` cites at least one evidence item
-  with basis `upstream-read` or `upstream-checked`. A `murder-policy` cites at
-  least one item with basis `murder-decision`. Neither may rest on
-  `upstream-reported` or `registry-metadata` alone.
-- `INV-element-coverage`: for each reader profile, each of `snapshot`,
-  `delta`, `tuple-key`, `clock`, `tombstone`, and `version-summary` has at
-  least one claim that is not `unsupported`. For each authoring profile,
-  `clock`, `delta`, and `snapshot` each have at least one.
-- `INV-profile-separation`: at least one profile of each kind exists. No claim
-  applies to profiles of both kinds unless it is not an `open-gap` or it
-  carries a justification. No capability's elements make it depend on a claim
-  that does not apply to its profile; this holds by construction and is
-  asserted on the derived list.
-- `INV-gap-attached`: for every `open-gap` and every profile it applies to, at
-  least one capability of that profile lists the gap's element.
-- `INV-status-derived`: every capability has at least one required claim, and
-  its stated status equals `derive` of their classes.
-- `INV-manifest-agreement`: the reader profile identifier, the two revisions,
-  and the three package versions in
-  `docs/contracts/fixture-manifest.example.json` equal the ledger's. The ledger
-  is authoritative.
-- `INV-doc-sync`: the set of identifier and class pairs for claims, identifier
-  and status pairs for capabilities, and identifiers for pins and evidence, as
-  read from the tables in `docs/flock-profiles.md`, equals the same set read
-  from the ledger.
-- `L-derive-total`: `derive` returns a status for all 15 non-empty subsets of
-  the four requirement classes.
-- `L-derive-monotone`: adding `open-gap` to any subset yields `blocked`, and
-  adding `assumption` never yields `rules-recorded`.
+These are the ledger's consistency rules. Each is a finite check over one
+committed file.
+
+- `INV-refs`: identifiers are unique, and every reference resolves: evidence
+  to its subject and reporter, claim to its profiles and evidence, capability
+  to its profile.
+- `INV-pins`: each of the five required roles appears exactly once. A git pin
+  has a 40-digit hexadecimal revision; a package pin has a version. The check
+  is on shape; no test asserts a pin's value.
+- `INV-evidence`: a `known-rule` cites at least one evidence item with basis
+  `upstream-read` or `upstream-checked`. A `murder-policy` cites at least one
+  with basis `murder-decision`.
+- `INV-coverage`: for the reader profile, each of `snapshot`, `delta`,
+  `tuple-key`, `clock`, `tombstone`, and `version-summary` has at least one
+  claim that is not `unsupported`. For the authoring profile, `clock`, `delta`,
+  and `snapshot` each have one.
+- `INV-gaps`: for every `open-gap` and each profile it applies to, some
+  capability of that profile lists the gap's element.
+- `INV-status`: every capability has at least one required claim, and its
+  stated status equals the derived one.
+
+There is no lemma beyond these.
 
 ### Axioms (trusted, not verified here)
 
-- `AXIOM-lody-docs-accurate`: a `leynos/lody-docs` row with basis "Read" or
-  "Checked" describes the cited upstream lines correctly. This task does not
-  re-read package contents. Every known rule depends on this axiom, and on the
-  cited source being authoritative; see D13.
-- `AXIOM-registry-metadata`: `registry.npmjs.org` reports the true version
-  and licence field of a published package. The licence field is recorded as
-  published, not as legal advice.
-- `AXIOM-git-immutable`: a 40-digit commit identifier names fixed content.
-- `AXIOM-serde`: `serde_json` deserialization with unknown fields denied
-  rejects a document that does not match the typed model.
+- `AXIOM-lody-docs`: a `leynos/lody-docs` row with basis "Read" or "Checked"
+  describes its source correctly. Every known rule depends on this.
+- `AXIOM-registry`: `registry.npmjs.org` reports the true version and licence
+  field of a published package. The licence is recorded as published, not as
+  legal advice.
+- `AXIOM-serde`: `serde_json` with unknown fields denied rejects a document
+  that does not match the typed model.
 
 ### Methods per obligation
 
-These apply under options A and B. Under option C they become the review
-checklist in `Validation and acceptance`.
+- Obligation: the committed ledger satisfies all six invariants.
+  Method: one test that parses the embedded file and runs every check.
+  Rationale: this is the promise the task makes. Domain: the one committed
+  file. Artefact: `tests/evidence_ledger.rs`, test
+  `committed_ledger_is_consistent`. Evidence: `make test` passes; before the
+  ledger exists, the target fails to compile because the embedded file is
+  missing. Non-vacuity: the test also asserts that the ledger has both profile
+  kinds, at least one claim in each class, and at least one `blocked`
+  capability, so an empty or trivial ledger cannot pass.
+- Obligation: the status rule.
+  Method: a parameterized `rstest` table. Rationale: the rule ranks four
+  classes; a few rows show each rank and each precedence. Domain: each class
+  alone, an open gap mixed with the others, an assumption mixed with a known
+  rule, and the empty list, which has no status. Artefact:
+  `tests/evidence_ledger.rs`, test `status_is_the_worst_class`. Evidence: about
+  seven cases pass. Red first: against a function that always returns
+  `rules-recorded`, the gap and assumption rows fail. Non-vacuity: every status
+  appears as an expected value, written by hand.
+- Obligation: each check detects its fault.
+  Method: a parameterized `rstest` table of seeded faults applied to the
+  committed ledger, one per invariant. Rationale: a check that cannot fail
+  proves nothing; one fault each is enough to show it bites. Domain: a dangling
+  evidence reference; a missing pin role; a known rule with its evidence
+  removed; a required element with its claims removed; a capability that drops
+  the element of an open gap; a capability with a wrong stated status. Artefact:
+  `tests/evidence_ledger.rs`, test `seeded_fault_is_reported`. Evidence: six
+  cases pass. Red first: against checks that return nothing, all six fail.
+  Non-vacuity: each case asserts, with a `googletest` matcher, that a reported
+  problem names the altered identifier.
 
-- Obligation: `L-derive-total` and `L-derive-monotone`.
-  Method: exhaustive parameterized `rstest` table. Rationale: the domain is 15
-  subsets; a table covers all of it. Domain: all 15 subsets, plus two invalid
-  inputs: the empty set and a set containing `unsupported`, both of which must
-  return no status. Artefact: `tests/evidence_ledger/status.rs`. Evidence:
-  `cargo nextest run --test evidence_ledger status::` shows 17 cases passing.
-  Red first: against an implementation that always returns `rules-recorded`,
-  the 12 subsets containing `open-gap` or `assumption` and the two invalid
-  inputs fail. Non-vacuity: the expected column is written by hand from the
-  model. The table expects `blocked` eight times, `assumption-dependent` four
-  times, and `rules-recorded` three times, so no status is unexercised.
-- Obligation: each `INV-` invariant except `INV-doc-sync` and
-  `INV-manifest-agreement`. Method: parameterized table of seeded defects
-  applied to a minimal valid ledger built by an `rstest` fixture, plus one
-  positive case. Rationale: each invariant is a finite structural predicate;
-  the meaningful failure is the validator missing a defect. Domain: at least
-  one defect for every violation variant: a duplicate identifier in each set; a
-  dangling reference in each direction; a missing required role; a duplicated
-  role; a malformed revision; a missing package version; a known rule with only
-  `upstream-reported` evidence; a known rule with no evidence; a policy with no
-  decision evidence; a missing element for each profile kind; an unjustified
-  gap spanning both kinds; a gap whose element no capability lists; a
-  capability with no required claim; and a wrong stated status. Artefact:
-  `tests/evidence_ledger/defects.rs`. Evidence:
-  `cargo nextest run --test evidence_ledger defects::` passes. Red first:
-  against a validator that returns nothing, every defect case fails.
-  Non-vacuity: the unaltered fixture yields no violations, so each failure is
-  caused by its defect. Each case asserts the exact expected set of violations
-  with `googletest` unordered matching (D11), including knock-on violations.
-- Obligation: the committed ledger satisfies every invariant.
-  Method: direct test over the real file, embedded with `include_str!`, and
-  under option A one behavioural scenario. Domain: the one committed file.
-  Artefact: `tests/evidence_ledger/committed.rs`, and under option A
-  `tests/features/evidence_ledger.feature` with
-  `tests/evidence_ledger/steps.rs`. Evidence: `make test` passes. Red first:
-  the test fails on the first real defect the validator finds in the drafted
-  ledger, or, if none, after a deliberate temporary defect that is then
-  reverted. Non-vacuity: the test compares every capability's status with a
-  handwritten expected table, so a capability cannot silently become
-  `rules-recorded`. It asserts six pins, both profile kinds, and at least one
-  claim in each class. For every `known-rule` in the committed ledger, a loop
-  removes its evidence and requires `INV-known-needs-direct` to fire for that
-  claim.
-- Obligation: `INV-manifest-agreement`.
-  Method: direct test comparing the two embedded JSON files, plus one defect
-  case that alters a package version. Artefact:
-  `tests/evidence_ledger/agreement.rs`.
-- Obligation: `INV-doc-sync`.
-  Method: direct test that reads table rows from the embedded Markdown by their
-  identifier prefix, takes the class or status cell, and compares the set with
-  the ledger's using `pretty_assertions`. Artefact:
-  `tests/evidence_ledger/agreement.rs`. Non-vacuity: the test asserts the
-  extracted set is non-empty; a defect case changes one class cell in a copy of
-  the text and requires a named difference.
-
-Residual gaps, which no test here closes: whether a statement is true; whether
-a citation supports it; whether a basis label was copied correctly; whether a
-pin was changed without a new profile identifier; and whether the evidence
-rules were kept. These are review obligations.
+No test closes these gaps: whether a statement is true; whether a citation
+supports it; whether a pin changed without a new profile identifier; whether
+the evidence rules were kept. They are review obligations.
 
 ### Formal verification decision
 
-No Verus proof, Kani harness, or property test is planned (D6). Verus is
+No Verus proof, Kani harness, or property test is planned (D7). Verus is
 warranted for properties over unbounded domains, such as merge convergence for
-any number of entries. That obligation is design V2 and belongs to roadmap task
-2.1.2, not here. This task introduces one piece of contractual logic, `derive`,
-whose valid domain is 15 cases. An exhaustive table is a complete check of it,
-and a proof would restate the definition. `derive` takes a set, so it has no
-ordering to permute; a `proptest` permutation property would add nothing to the
-table. The structural invariants range over one committed file. Kani would
-explore the same finite structure at higher cost and would need heap-collection
-bounds for no added guarantee.
+any number of entries; that is design obligation V2 and belongs to roadmap task
+2.1.2. Nothing here ranges over an input space. The invariants are finite
+checks of one file, and the status rule is a three-way ranking that a short
+table shows in full. A proof would restate the rule, a model checker would
+explore the same handful of cases at higher cost, and a property test would
+need a generator and an oracle that amount to a second copy of the checks.
 
-Because no proof milestone exists, no Verus or Kani command is an acceptance
-criterion, and no proof tooling is added to the repository. If implementation
-reveals an invariant over an unbounded domain, return to this section before
-continuing.
+No proof tooling is added, and no proof command is an acceptance criterion. If
+implementation reveals an invariant over an unbounded domain, return to this
+section before continuing.
 
 ### Suggested BDD features
 
-Proposed, and adopted only under option A. Path:
-`tests/features/evidence_ledger.feature`, run by `rstest-bdd` inside the
-`evidence_ledger` test target through `make test`. The defect table already
-covers each negative case; the scenarios state the three promises a maintainer
-relies on, in the maintainer's terms.
-
-```gherkin
-Feature: Evidence ledger for the initial Flock profiles
-  Maintainers rely on the ledger to know what Murder may claim.
-
-  Scenario: The recorded ledger is admissible
-    Given the committed evidence ledger
-    When the ledger is validated
-    Then no violation is reported
-    And the reader and authoring profiles have different identifiers
-
-  Scenario: A rule without direct evidence is rejected
-    Given a valid ledger
-    And a known rule whose only evidence was reported but not read
-    When the ledger is validated
-    Then the violation names that rule as lacking direct evidence
-
-  Scenario: A capability cannot overstate its evidence
-    Given a valid ledger
-    And a reading capability that lists an element with an open gap
-    And that capability states rules-recorded
-    When the ledger is validated
-    Then the violation reports the derived status as blocked
-```
-
-The first scenario traces to every requirement. The second traces to
-`REQ-classes` and `REQ-no-invention`. The third traces to `REQ-isolate-gaps`.
-All are discharged in `EP-M2`.
+None. A ledger has no workflow, command, or protocol whose behaviour a scenario
+would clarify, and the three tests above already state its promises.
+`rstest-bdd` is not added.
 
 ## Plan of work
 
-### `EP-P0` feasibility probe (options A and B)
-
-This is a probe, not a milestone; its commit is a checkpoint.
-
-Question: do the selected development dependencies build, lint, and run on
-`nightly-2026-12-10` under the repository's denied lints? Add them with
-`cargo add --dev` at the versions current on the day, using caret requirements.
-Versions seen on crates.io on 2026-12-17 were `rstest` 0.29.1, `rstest-bdd`
-0.6.0, `googletest` 0.14.4, `pretty_assertions` 1.4.1, and `serde_json`
-1.0.157; confirm each, and resolve `serde` and the `rstest-bdd` macros crate
-the same way.
-
-Create `tests/evidence_ledger/main.rs` with one trivial `rstest` case that
-returns `Result`, one `googletest` assertion, and, under option A, one
-throwaway scenario with one step. In the same commit delete `tests/stub.rs`, so
-that the suite is never empty. Run `make lint`, `make test`, and `make audit`.
-Go if all three pass. If a lint such as `panic_in_result_fn` rejects ordinary
-test code, record the working pattern here. If a version conflict or an
-advisory blocks, stop under the dependency tolerance. The throwaway scenario is
-removed in `EP-M2`.
-
 ### `EP-M1` recorded ledger and profile narrative
 
-Assigned: `REQ-pins`, `REQ-elements`, `REQ-classes`, `REQ-separate-claims`,
-`REQ-isolate-gaps`, `REQ-no-invention`, `REQ-provenance`,
-`REQ-fixture-vs-native`; every `GAP-`; decisions D1, D2, D4, D8, D12, D13, D15.
+Assigned: every `REQ-`; decisions D1, D2, D3, D8, D9, D11, D12.
 
-Run host check H1 first and record its transcript.
+Run host check H1. Write `docs/contracts/evidence-ledger.json` with
+`ledgerVersion` 1 and two profiles, both `candidate` at revision 1:
+`lody-flock-0.5.0-reader-candidate` and
+`lody-flock-0.5.0-authoring-unqualified`.
 
-Write `docs/contracts/evidence-ledger.json` with `ledgerVersion` 1. Record two
-profiles, both `candidate` at revision 1: `lody-flock-0.5.0-reader-candidate`
-and `lody-flock-0.5.0-authoring-unqualified`. Record the five required pins and
-the auxiliary `streams-client` pin from `Artefacts and notes`, each serving
-both profiles.
+Record the five pins from `Artefacts and notes`. Record one evidence item for
+each `leynos/lody-docs` row relied upon, copying its identifier and basis, with
+its reporter set to `lody-docs` and its subject set to the pin the row is
+about. Record one item for each design section that states a Murder policy.
 
-Record one evidence item for each `leynos/lody-docs` row relied upon. Copy its
-identifier and basis exactly. Set its reporter to `lody-docs` and its subject
-to the pin the row is about, so that every item derived from
-`@loro-dev/flock-wasm` is identifiable. Record one item for each design section
-that states a Murder policy, with this repository's path and section.
-
-Derive the claims by reading the pinned `leynos/lody-docs` Flock documents and
-design §§2.2, 4, 5, and 7. Write each statement in original words. The seed
-inventory below is provisional; the evidence decides each class, and anything
-that fits no class triggers the vocabulary tolerance.
+Derive the claims from the `leynos/lody-docs` Flock documents and design §§2.2,
+4, 5, and 7, in original words. The seed inventory is provisional; the evidence
+decides each class.
 
 - Expected known rules: the clock triple and its comparison order; per-key
   last-writer-wins merge; a tombstone is distinct from JSON `null`; deleting an
-  absent key is a no-op; the two version summaries and their difference;
+  absent key is a no-op; the two version summaries and how they differ;
   snapshots come from `exportFile` and updates from `exportJson(fromVersion)`;
-  neither summary proves coverage, as the clock-20 and clock-10 witness shows.
-- Expected open gaps for reading: tuple key encoding and ordering; binary
-  snapshot grammar; JSON delta edge cases; number and clock ranges; peer
-  identifier comparison; nested JSON, numeric precision, and Unicode ordering
-  of values; which metadata the profile must preserve; which party owns
-  compression.
-- Expected open gaps for authoring only: the local clock allocation rule and
-  its cases; JSON delta export; binary snapshot export.
+  a version summary does not prove coverage.
+- Expected open gaps for reading, each citing its upstream issue: tuple-key
+  encoding and ordering; the binary snapshot format; the JSON update bundle;
+  clock representation, ranges, and peer comparison; the representation of the
+  version summaries; stream record framing and compression.
+- Expected open gaps for authoring only: the local clock allocation rule;
+  delta export; snapshot export.
 - Expected assumptions: local writes outrank superseded entries; findings
-  from package reading hold for a running service, recorded under `scope`.
+  from documentation hold for a running service, recorded under `scope`.
 - Expected Murder policies: reject or quarantine differing same-key
   equal-clock entries; infer no prohibition on different keys sharing a clock;
   the typed failure categories of design §4.2.
-- Expected unsupported cases: the `:meta` store (D15); schedule and
+- Expected unsupported cases: the `:meta` store (D11); schedule and
   collaboration index families; protected or encrypted envelopes; the local
   peer protocol; tombstone collection; remote mutation by an observer.
 
-Record the reader capabilities from replica boundary §6, each naming its
-elements: snapshot import, delta import, merge, exact-key and prefix reads,
-tombstone reads, version summaries, bounded changes, and typed failure. Record
-the authoring capabilities: clock allocation, delta export, snapshot export,
-and publication. State each status by applying `derive` by hand.
+Record the reader capabilities from replica boundary §6 and the authoring
+capabilities (clock allocation, delta export, snapshot export, publication),
+each naming its elements. State each status by applying the rule by hand.
 
-Write `docs/flock-profiles.md`. It opens with status, date, and a banner: no
-claim here is verified by fixtures or by native conformance, and no status
-means supported. It defines the terms, the five classes, the three statuses,
-and the lifecycle. It explains that both profiles are wire profiles under
-design §2.1. It lists pins, evidence, claims, and capabilities in captioned
-tables keyed by identifier, with the class or status in the second column. It
-marks each known rule that rests on documentation alone. It labels Youxia task
-numbers with their repository. It states that licence strings are published
-facts and inputs to roadmap task 1.1.2.
+Write `docs/flock-profiles.md`: status and date; a statement that no claim is
+confirmed by fixtures or native conformance and that no status means supported;
+the terms, classes, statuses, and lifecycle rule; what each profile may claim
+today and what blocks it, in prose; the licence strings as published facts for
+roadmap task 1.1.2; and a pointer to the ledger for the rows.
 
-Validate the JSON with `jq empty`. Complete the review checklist. Under option
-C this milestone is the whole of the recorded deliverable.
+Check the JSON with `jq empty` and complete the review checklist.
 
-### `EP-M2` ledger validator (options A and B)
+### `EP-M2` ledger consistency checks
 
-Assigned: the `INV-` and `L-` obligations; decisions D8, D9, D11.
+Assigned: the six invariants; decision D7.
 
-Add modules to the `evidence_ledger` target. `model.rs` holds the typed ledger
-with unknown fields denied. `status.rs` holds `derive_status` and its table.
-`validate.rs` holds `validate`, one small function per invariant, and the
-`LedgerViolation` enum; split it if it nears 400 lines. `defects.rs` holds the
-valid-ledger fixture and the defect table. `committed.rs` and `agreement.rs`
-hold the tests over the real files. Under option A, add the feature file and
-`steps.rs`, and remove the throwaway scenario.
+Add the development dependencies with `cargo add --dev` at the versions current
+on the day. Versions seen on crates.io on 2026-12-17 were `rstest` 0.29.1,
+`googletest` 0.14.4, `pretty_assertions` 1.4.1, and `serde_json` 1.0.157. Run
+`make lint`, `make test`, and `make audit` before writing checks, and stop
+under the dependency tolerance if they cannot pass.
 
-Work test-first. Write the status table and see 14 cases fail against a
-constant implementation; implement `derive_status`. Write the defect table and
-see every case fail against an empty validator; implement one invariant at a
-time. Then run the committed-ledger tests. Any violation they report in the
-`EP-M1` ledger is a real finding: fix the ledger, not the validator, and note
-it in `Surprises & discoveries`. Refactor for the Whitaker function-shape
-lints. Keep the committed-ledger tests in the same commit as any data they
-depend on, so that reverting one never strands the other.
+Create `tests/evidence_ledger.rs` and delete `tests/stub.rs` in the same
+commit. The file holds the typed model, a `derive_status` function, one small
+function per invariant returning a list of problem messages, and the three
+tests. Embed the ledger with `include_str!`.
 
-### `EP-M3` decision record and delivery closure
+Work test-first: the status table against a constant function, then the fault
+table against checks that return nothing, then the committed-ledger test. If
+that last test reports a problem, the ledger is wrong: fix the ledger and note
+it in `Surprises & discoveries`.
 
-Run `git fetch --all --prune`, then `adr-serial-sweep --repository .` if it is
-installed; otherwise list `docs/adrs/` and open pull requests to confirm 0005
-is free. Write `docs/adrs/adr-0005-validated-evidence-ledger.md` with status
-`Proposed`. It records D1, D2, D8, D12, and D13, the rejected alternatives, and
-a field table for the ledger.
+### `EP-M3` documentation closure
 
-Update `docs/murder-design.md`: §2.1 names the Streams adapter and links the
-profiles and ledger; §11 and the header reference ADR-0005. Add the two new
-documents and the ADR to `docs/contents.md`. In `docs/repository-layout.md`, add
-`docs/contracts/`, `docs/execplans/`, and `tests/evidence_ledger/`, and remove
-the two mentions of `tests/stub.rs`. Add a "Maintaining the evidence ledger"
-section to `docs/developers-guide.md`: the classes, the lifecycle and revision
-rule, the invariant list, the review checklist, the reuse policy, and the
-statement that no proof tooling applies. Add a short "Compatibility claims"
-section to `docs/users-guide.md` stating that no Flock capability is supported
-yet and linking the profiles.
-
-Search for stale claims with the codegraph documentation search for "pinned",
-"profile", and "0.5.0", excluding the completed plan
-`docs/execplans/define-native-flock-design.md`. Run all gates. Tick roadmap
-task 1.1.1. Update this plan's living sections and set its status.
+Update `docs/murder-design.md` §2.1 to name the Streams adapter, link the
+ledger and profiles, and state the class and lifecycle rules in a short
+subsection. Add both new documents to `docs/contents.md`. In
+`docs/repository-layout.md`, add `docs/contracts/` and `docs/execplans/` and
+replace the mentions of `tests/stub.rs`. Add "Maintaining the evidence ledger"
+to `docs/developers-guide.md`: the classes, the lifecycle rule, the six checks,
+and the review checklist. Add a short "Compatibility claims" section to
+`docs/users-guide.md` saying that no Flock capability is supported yet and
+linking the profiles. Run all gates, tick roadmap task 1.1.1, and update this
+plan.
 
 ## Milestones and plateaus
 
 - `EP-M1`: the ledger and narrative exist and have passed review.
-  Requirements: all `REQ-` items as recorded content. Evidence: host check
-  transcripts; `jq empty` exits 0; the signed review checklist; documentation
-  gates. Conformance: no invented rule; no licence or route decision; no
-  upstream text copied; pins equal design §2.1; design profile model unchanged.
-  Recovery: revert the data commits; nothing depends on them yet. Remaining:
-  executable checks; index and guide updates. Compatibility decision: none.
-- `EP-M2`: a validator rejects every seeded defect and accepts the committed
-  ledger. Requirements: the same, now checked mechanically. Evidence: the
-  status table, defect table, committed-ledger and agreement tests pass, with
-  red-first transcripts recorded. Conformance: no `src/` change; no public
-  interface; only the dependencies the owner selected. Recovery: revert the
-  milestone's commits; the `EP-P0` target remains valid on its own. Remaining:
-  decision record and indexes. Compatibility decision: none.
-- `EP-M3`: documents are indexed and consistent; the roadmap box is ticked.
-  Requirements: all. Evidence: every gate log; the pull request's required
-  checks. Conformance: trace links current; ADR status set by the owner.
-  Recovery: revert the closure commit; the roadmap box returns to unchecked.
-  Remaining: none for 1.1.1. Compatibility decision: none.
+  Requirements: all, as recorded content. Evidence: host check H1 transcript;
+  `jq empty` exits 0; the completed review checklist; documentation gates.
+  Conformance: no invented rule; no licence or route decision; no upstream
+  text; pins equal design §2.1. Recovery: revert the commits; nothing depends
+  on them. Remaining: checks and indexes. Compatibility decision: none.
+- `EP-M2`: the checks pass on the committed ledger and fail on each seeded
+  fault. Requirements: all, now checked. Evidence: the three tests pass, with
+  red-first output recorded. Conformance: no `src/` change; only the authorized
+  dependencies. Recovery: revert the milestone's commits and restore
+  `tests/stub.rs` with them. Remaining: indexes. Compatibility decision: none.
+- `EP-M3`: documents are indexed and the roadmap box is ticked. Evidence:
+  every gate log and the pull request's checks. Recovery: revert the closure
+  commit. Remaining: none. Compatibility decision: none.
 
-No compatibility layer is introduced. Nothing here has a consumer.
+Nothing here has a consumer, and no compatibility layer is introduced.
 
 ## Concrete steps
 
-Run everything from the repository root with `set -o pipefail`. Logs go to
+Run from the repository root with `set -o pipefail`. Logs go to
 `/tmp/<action>-murder-1-1-1-initial-reader-profile-and-evidence-ledger.out`.
 
 ```plaintext
-EP-P0
-  cargo add --dev serde --features derive   (and the other selected crates)
-  make lint; make test; make audit          -> each exits 0
-
-EP-M1
-  jq empty docs/contracts/evidence-ledger.json   -> exit 0
-
-EP-M2
-  Red:   cargo nextest run --test evidence_ledger status::
-         -> 14 of 17 cases fail: expected blocked, assumption-dependent, or none
-  Green: same command -> 17 passed
-  Red:   cargo nextest run --test evidence_ledger defects::
-         -> every defect case fails: expected violations, found none
-  Green: same command -> all passed
-  Then:  cargo nextest run --test evidence_ledger -> all passed
+EP-M1  jq empty docs/contracts/evidence-ledger.json            -> exit 0
+EP-M2  Red:   cargo nextest run --test evidence_ledger status_is_the_worst_class
+              -> gap and assumption rows fail
+       Green: same command -> all rows pass
+       Red:   cargo nextest run --test evidence_ledger seeded_fault_is_reported
+              -> 6 cases fail: no problem reported
+       Green: same command -> 6 passed
+       Then:  cargo nextest run --test evidence_ledger         -> all passed
 ```
 
-Gate sequence at each milestone, run one at a time and in this order, delegated
-to the `scrutineer` agent where available:
+Gates at each milestone, one at a time and in this order, delegated to the
+`scrutineer` agent where available:
 
 ```sh
 make check-fmt
@@ -1007,102 +622,67 @@ make markdownlint
 make nixie
 ```
 
-Each must exit 0. `make test-ui` reports an intentional no-op. Stage new files
-before `make markdownlint` so that spelling sees them. Run `make fmt` after any
-Markdown edit and before `make check-fmt`. `EP-M1` under option C changes no
-code, so only `make check-fmt`, `make markdownlint`, and `make nixie` apply to
-it.
+Each must exit 0. `EP-M1` changes no code, so only `make check-fmt`,
+`make markdownlint`, and `make nixie` apply to it. Run `make fmt` after any
+Markdown edit.
 
-Commit after each change. Checkpoint commits end with `[skip ci]` as the last
-body line. The commit completing each of `EP-M1`, `EP-M2`, and `EP-M3` omits it
-so that the draft pull request's checks run. Push after every commit over SSH,
-from an environment with `GIT_CONFIG_*`, `GH_TOKEN`, and `GITHUB_TOKEN` removed
-and `GIT_SSH_COMMAND=/usr/bin/ssh` set.
+Commit after each change. Checkpoint commits end with `[skip ci]`; the commit
+completing each milestone omits it. Push after every commit over SSH, from an
+environment with `GIT_CONFIG_*`, `GH_TOKEN`, and `GITHUB_TOKEN` removed and
+`GIT_SSH_COMMAND=/usr/bin/ssh` set.
 
-Host or owner checks. These need network access or credentials and are not
-repository gates. Use `/usr/bin/gh` in the same clean environment.
+Host check H1 needs network access and is not a repository gate. It confirms
+that the `leynos/lody-docs` pin exists and reads each package's published
+version and licence. The first command must print the pinned identifier.
 
-- H1. Confirm that the `leynos/lody-docs` pin exists, and read each package's
-  published licence. The first command must print the pinned identifier.
+```sh
+pin=fce1be8092f7db763598e986fc96288fe94302c8
+/usr/bin/gh api "repos/leynos/lody-docs/commits/$pin" --jq .sha
+curl -fsS "https://registry.npmjs.org/$name/$version" | jq -r '.version, (.license // "not-published")'
+```
 
-  ```sh
-  pin=fce1be8092f7db763598e986fc96288fe94302c8
-  /usr/bin/gh api "repos/leynos/lody-docs/commits/$pin" --jq .sha
-  curl -fsS "https://registry.npmjs.org/$name/$version" | jq -r '.version, (.license // "not-published")'
-  ```
-
-There is no check against Lody's own files, and no archive is downloaded: the
-evidence rules forbid looking at Lody code, and no digest is recorded.
+Nothing is checked against Lody's own files and no archive is downloaded. The
+Lody pin's basis is recorded as inherited from `leynos/lody-docs` row E-U0.
 
 ## Validation and acceptance
 
-Done means the following, observable by a reviewer.
-
-- Tests (options A and B): `make test` exits 0. The `evidence_ledger` target
-  contains the 17-case status table, the defect table, the committed-ledger
-  tests, and the agreement tests; under option A it also runs three scenarios.
-  Each failed before its implementation, with the transcript recorded in
-  `Artefacts and notes`.
-- Verification: every `INV-` and `L-` obligation is discharged by its
-  artefact, or under option C by the checklist below with the executable check
-  deferred to task 1.2.2 and recorded there. No obligation relies on Verus or
-  Kani.
+- Tests: `make test` exits 0. `tests/evidence_ledger.rs` contains the three
+  tests named above, each of which failed before its implementation.
 - Gates: the nine commands in `Concrete steps` exit 0.
-- Review checklist, which no tool replaces. For every claim, a reviewer who
-  did not write it confirms:
-  - the cited passage supports the statement, and the statement is in
-    original words;
-  - the basis and source kind match the cited row;
-  - the class is the weakest the evidence allows;
-  - a known rule resting on documentation alone is marked as such.
-
-  For the record as a whole, the reviewer confirms: no licence or route
-  decision appears; nothing was transcribed from `@loro-dev/flock-wasm`; every
-  capability's status follows from its elements' claims; and each profile's
-  pins match host check H1, and no pin changed under an existing profile
-  identifier.
-- Roadmap acceptance: `docs/flock-profiles.md` shows the five required pins,
-  the six required elements with a class for each claim, and two profiles with
-  separate capability tables. Task 1.1.1 is ticked.
-- Performance and security: no runtime code changes. `make audit` covers the
-  new development dependencies.
+- Review checklist, which no test replaces. For every claim, a reviewer who
+  did not write it confirms that the cited passage supports the statement; that
+  the statement is in original words; that the basis and source kind match the
+  cited row; and that the class is the weakest the evidence allows. For the
+  record as a whole: no licence or route decision appears; no upstream text was
+  copied; no pin changed under an existing profile identifier.
+- Roadmap acceptance: the ledger holds the five required pins, a classified
+  claim for each of the six required elements, and two profiles with separate
+  capabilities. Task 1.1.1 is ticked.
 
 "Green" for the pull request means its required checks pass, read with
 `gh pr view --json mergeStateStatus`, not the combined commit status.
 
 ## Idempotence and recovery
 
-Every step is additive and repeatable. `cargo add` is idempotent for a crate
-already present. The ledger and narrative are plain files. Host checks write
-nothing to disk. To abandon the work, revert the branch's commits; nothing
-outside the repository changes. If a gate fails, read its log under `/tmp`
-before rerunning it, fix, and rerun that gate and those after it.
-
-The one step that a revert does not undo is committing upstream text. The
-evidence rules require stopping and escalating in that case.
+Every step is additive and repeatable. `cargo add` is idempotent. The host
+check writes nothing. To abandon the work, revert the branch's commits. If a
+gate fails, read its log under `/tmp`, fix, and rerun that gate and those after
+it. Committing upstream text is the one step a revert does not undo; the
+evidence rules require stopping and escalating.
 
 ## Artefacts and notes
 
-Observations obtained during planning on 2026-12-17. They are inputs to verify
-with the host checks, not accepted evidence.
+Observations from planning on 2026-12-17, to be confirmed by host check H1.
 
 ```plaintext
 leynos/lody-docs  fce1be8092f7db763598e986fc96288fe94302c8
-  docs/flock-protocol/README.md: Lody at 61bd9701a (14 November 2026);
-  @loro-dev/flock-wasm 0.5.0; loro-repo 0.25.0; @loro-dev/streams-crdt 0.20.0
-  evidence.md E-U0: pnpm-workspace.yaml lines 29, 34, 57 (basis Read)
-  evidence.md E-U14: streams-crdt dist/flock.js lines 109-124 (basis Read)
-  A reviewer reported the pin is an ancestor of main, four commits behind.
-
-registry.npmjs.org (read through a scraping service; re-verify with H1)
-  @loro-dev/flock-wasm 0.5.0    licence AGPL-3.0-only
-  loro-repo 0.25.0              licence MIT
-  @loro-dev/streams-crdt 0.20.0 licence MIT; depends on
-    @loro-dev/streams-client 0.12.2
+  Lody (LodyAI/Lody) at 61bd9701a5ed6899a9f42787df682acfc3fd7d4b, per row E-U0
+  @loro-dev/flock-wasm    0.5.0   licence AGPL-3.0-only
+  loro-repo               0.25.0  licence MIT
+  @loro-dev/streams-crdt  0.20.0  licence MIT; Flock adapter module, row E-U14
 ```
 
-Gaps raised against `leynos/lody-docs` on 2026-12-17, after reading its Flock
-documents on `main`:
+Issues raised against `leynos/lody-docs` on 2026-12-17:
 
 ```plaintext
 #7   tuple-key encoding and ordering
@@ -1115,109 +695,59 @@ documents on `main`:
 #2   :meta store schema and replication contract (already open)
 ```
 
-Each asks for findings from black-box observation of the published package, in
-original words, with no upstream text copied.
-
 Planning method: the `codegraph-mcp`, `kani`, `rust-router`, `verus`, and
-`execplans` skills all loaded; none needed a fallback. Three reconnaissance
-agents surveyed tooling, design evidence, and roadmap dependencies. Three
-review agents covered structure and contracts, alternatives and viability, and
-failure modes and cost. Upstream pages and registry metadata were read through
-Firecrawl. The crate has two source files and no call graph worth querying, so
-exploration was mostly reading known documentation paths.
+`execplans` skills loaded without fallback. The codegraph server later failed
+to connect; by then exploration was complete. Three reconnaissance agents
+surveyed tooling, design evidence, and roadmap dependencies, and three review
+agents examined the first draft. Upstream pages and registry metadata were read
+through Firecrawl.
 
 ## Interfaces and dependencies
 
-No public interface changes. Under options A and B, the following test-support
-items exist in the `evidence_ledger` test target at the end of `EP-M2`.
+No public interface changes. `tests/evidence_ledger.rs` holds private
+test-support items only:
 
 ```rust
-/// Classification of one claim about Flock behaviour.
-pub(crate) enum ClaimClass { KnownRule, Assumption, OpenGap, Unsupported, MurderPolicy }
-
-/// Evidence status of a capability, derived from its required claims.
-pub(crate) enum CapabilityStatus { Blocked, AssumptionDependent, RulesRecorded }
-
 /// Derives a capability's status from the classes of its required claims.
-/// Returns `None` for an empty set or one containing `Unsupported`.
-pub(crate) fn derive_status(classes: &BTreeSet<ClaimClass>) -> Option<CapabilityStatus>;
+/// Returns `None` when there are none.
+fn derive_status(classes: &[ClaimClass]) -> Option<CapabilityStatus>;
 
-/// Returns every invariant violation in `ledger`; empty when admissible.
-pub(crate) fn validate(ledger: &Ledger) -> Vec<LedgerViolation>;
+/// Returns a message for every consistency rule the ledger breaks.
+fn problems(ledger: &Ledger) -> Vec<String>;
 ```
 
-`LedgerViolation` is an enum with one variant per invariant, each carrying the
-offending identifier. It derives `Debug`, `PartialEq`, and `Eq`; it needs no
-`Display`, because only tests consume it. The manifest comparison is a separate
-function in `agreement.rs`, so `validate` does not take a manifest.
+Reuse policy: these items are private to one test target. If roadmap task 1.2.2
+needs ledger checks for its corpus validator, it promotes them under the
+abstraction policy in `AGENTS.md`; it does not copy them.
 
-Reuse policy: these items belong to the `evidence_ledger` test target and are
-not shared. Roadmap task 1.2.2 owns the mapping from capabilities to mandatory
-fixture case groups, which this ledger does not define. When that task needs
-ledger checks, it promotes the model and validator under the abstraction policy
-in `AGENTS.md` and chooses the destination; it does not copy them. Files are
-embedded with `include_str!`, so no filesystem crate is needed.
-
-Dependencies by option, all development-only with caret requirements. Option A:
-`serde` (feature `derive`), `serde_json`, `rstest`, `rstest-bdd`, its macros
-crate, `googletest`, and `pretty_assertions`. Option B: `serde`, `serde_json`,
-and `rstest`, with standard assertions carrying diagnostic messages. Option C:
-none. Not used under any option: `insta` (D10), `proptest`, Kani, and Verus
-(D6), `thiserror`, `cap-std`, and any JSON Schema crate (D9).
+Dependencies, development-only: `serde` (feature `derive`), `serde_json`,
+`rstest`, `googletest`, and `pretty_assertions`. Not used: `rstest-bdd`,
+`insta`, `proptest`, Kani, Verus, and any JSON Schema crate.
 
 ## Out of scope, and what the owner alone decides
 
-Out of scope: the source or format route, the licence decision, and the
-sufficiency judgement (task 1.1.2); the build spine and dependency policy
-(1.2.1); corpus validation and the mandatory case inventory (1.2.2); the oracle
-and fixtures (1.2.3); any codec, model, or policy code; freezing a profile;
-Youxia integration; rewording design Table 6; rewriting the template users'
-guide; any edit to `docs/contracts/replica-boundary.md`.
+Out of scope: the format route and licence decision (task 1.1.2); the build
+spine and dependency policy (1.2.1); corpus validation (1.2.2); the oracle and
+fixtures (1.2.3); any codec, model, or policy code; freezing a profile; Youxia
+integration; rewording design Table 6; rewriting the template users' guide.
 
-The owner alone decides or runs:
-
-- approval of this plan;
-- D3: validation option A, B, or C;
-- whether an implementer who has read findings derived from the
-  `AGPL-3.0-only` package may later write the codec, which is a question for
-  task 1.1.2;
-- D7: whether ADR-0005 is written, and its status;
-- D13: whether documentation alone can support a `known-rule`;
-- D15: whether the `:meta` store is `unsupported` or an open gap;
-- whether Murder's declared `ISC` licence stands, which is task 1.1.2;
-- any history rewrite if upstream text is ever committed;
-- marking the draft pull request ready.
+The owner alone decides: approval of this plan; whether "Lody code" in D5
+includes the packages Lody runs, as this plan assumes; whether Murder's declared
+`ISC` licence stands, which is task 1.1.2; any history rewrite if upstream
+text is ever committed; and marking the pull request ready. The owner may also
+overrule D10 (no ADR) and D11 (the `:meta` store).
 
 ## Revision note
 
-- 2026-12-17: initial draft from reconnaissance of the base tree and the
-  pinned upstream evidence.
-- 2026-12-17: revised after the expert-panel review, whose verdict was
-  "revise". The ledger model now binds pins, claims, and capabilities to
-  profile identifiers, with a lifecycle and revision (D12). Capability
-  requirements are derived from elements (D8). The status table was corrected
-  from seven cases to 15, and `evidence-complete` was renamed `rules-recorded`.
-  Evidence items gained a subject, a reporter, and a source kind (D13). The
-  verification field and its invariant were removed. The evidence rules and
-  host checks were tightened. `make audit` joined the gates. The ledger is now
-  drafted before the validator, and the ADR is written last. Validation became
-  an owner choice among three options (D3). Budgets were raised before
-  approval. Decisions D13 to D16 were added; the earlier D11 and D12 entries,
-  which the first draft attributed to a review that had not yet reported, were
-  replaced by the panel's actual findings.
-- 2026-12-17: the owner resolved D14. Findings in `leynos/lody-docs` may be
-  paraphrased here; upstream snippets it quotes remain under the evidence
-  rules. No milestone, obligation, or scope changed.
-- 2026-12-17: recorded the owner's direction that Murder is native-only and
-  never wraps upstream or `AGPL-3.0-only` code (D17), which confirms the
-  no-copy rule. Recorded seven gap issues raised against `leynos/lody-docs` and
-  gave open gaps an optional tracker reference (D18). Scope and milestone order
-  are unchanged.
-- 2026-12-17: recorded the owner's ground rules as D19 and as the evidence
-  rules in `Constraints`: `leynos/lody-docs` may be used, Lody code may be run
-  as an oracle, and Lody code must not be looked at. Removed host check H3,
-  which read Lody's lockfile. This task still runs no oracle.
-- 2026-12-17: applied the owner's direction to commit no check-only hashes
-  (D20). Removed `INV-pins-fixed`, package digests, the evidence index's blob
-  identifier, commit references on Murder-decision evidence, and host check H2.
-  Pins keep versions and the two baseline revisions as data only.
+- 2026-12-17: first draft, then revised after an expert-panel review whose
+  verdict was "revise": profile-scoped model, derived capability status, and
+  evidence provenance.
+- 2026-12-17: owner directions applied. Murder is native-only (D4). Evidence
+  rules replace the provisional no-copy rule (D5). No check-only hashes (D6).
+  Seven upstream gap issues were filed (D12).
+- 2026-12-17: rewritten at about a third of its length after the owner asked
+  for the ledger to be tested as a ledger (D7). Removed the validator module
+  tree, the exhaustive defect table, the feature file, the Markdown agreement
+  test, the manifest agreement test, the dependency probe, and the proposed
+  ADR. Decisions were renumbered D1 to D12; this plan is unapproved, so no
+  earlier numbering was relied upon. Remaining work is three milestones.
