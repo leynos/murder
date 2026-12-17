@@ -211,7 +211,7 @@ size budget.
 
 - [x] (2026-12-17) Reconnaissance, upstream evidence check, and initial draft.
 - [x] (2026-12-17) Expert-panel design review received and applied.
-- [ ] Plan approved by the owner, with decisions D3, D5, D7, D13, and D14.
+- [ ] Plan approved by the owner, with decisions D3, D5, D7, and D13.
 - [ ] `EP-P0` dependency and lint feasibility probe (options A and B only).
 - [ ] `EP-M1` recorded pins, evidence, claims, and profile narrative.
 - [ ] `EP-M2` ledger validator with rejected defects (options A and B only).
@@ -227,8 +227,8 @@ size budget.
   motivates the no-copy rule.
 - Observation: `leynos/lody-docs` publishes no licence, and its evidence index
   quotes short passages from the `@loro-dev/flock-wasm` README. Evidence: panel
-  reviewer's read of the repository at the pin. Impact: decision D14 asks the
-  owner; the no-copy rule forbids transcribing those quotations.
+  reviewer's read of the repository at the pin. Impact: decision D14 records
+  the owner's answer; the no-copy rule forbids transcribing those quotations.
 - Observation: no repository document names the "Streams adapter" that the
   roadmap requires 1.1.1 to pin. Evidence: `leynos/lody-docs` evidence row
   E-U14 identifies the Flock adapter as `dist/flock.js` inside
@@ -357,11 +357,15 @@ size budget.
   `known-rule` on documentation alone, which would leave the class nearly empty
   until the oracle exists in task 1.2.3. Date/Author: 2026-12-17, panel; owner
   to confirm.
-- D14. Decision (owner must answer): whether findings in `leynos/lody-docs`,
-  which publishes no licence, may be paraphrased and cited in this repository.
-  Rationale: the plan assumes citation by identifier and own-words statements
-  are acceptable. The owner maintains both repositories and can confirm.
-  Date/Author: 2026-12-17, panel; owner to answer.
+- D14. Decision (resolved): findings in `leynos/lody-docs` may be paraphrased
+  and cited in this repository. Rationale: the owner confirmed on 2026-12-17
+  that the copyright in `leynos/lody-docs` belongs to the owner, except for
+  upstream code snippets it quotes. No licence file is needed for this use,
+  because both repositories have the same copyright holder. The exception
+  matters: quoted upstream material inside `leynos/lody-docs` stays under the
+  no-copy rule. The owner also authorized adding a CC0 dedication there if
+  needed; none was pushed, and any such dedication must exclude the quoted
+  upstream material. Date/Author: 2026-12-17, owner.
 - D15. Decision: the workspace metadata store (`<workspaceId>:meta`) is
   recorded as `unsupported` in both profiles, with a statement that its
   representation is unresolved and belongs to consumer qualification.
@@ -1138,7 +1142,6 @@ The owner alone decides or runs:
   a question for task 1.1.2;
 - D7: whether ADR-0005 is written, and its status;
 - D13: whether documentation alone can support a `known-rule`;
-- D14: whether `leynos/lody-docs` findings may be paraphrased here;
 - D15: whether the `:meta` store is `unsupported` or an open gap;
 - host check H3;
 - whether Murder's declared `ISC` licence stands, which is task 1.1.2;
@@ -1162,3 +1165,6 @@ The owner alone decides or runs:
   approval. Decisions D13 to D16 were added; the earlier D11 and D12 entries,
   which the first draft attributed to a review that had not yet reported, were
   replaced by the panel's actual findings.
+- 2026-12-17: the owner resolved D14. Findings in `leynos/lody-docs` may be
+  paraphrased here; upstream snippets it quotes remain under the no-copy rule.
+  No milestone, obligation, or scope changed.
