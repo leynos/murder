@@ -71,17 +71,23 @@ validates, and is reviewed.
   judge whether evidence is sufficient to distribute a reader. Those belong to
   roadmap task 1.1.2 and to the owner. Licence strings are recorded as
   published facts only.
-- No-copy rule, held until the owner decides the route in task 1.1.2:
-  - Do not download-and-unpack, disassemble, or browse the contents of
-    `@loro-dev/flock-wasm`. Browsing through unpkg, jsDelivr, or the npm code
-    viewer counts as unpacking.
+- Evidence rules, set by the owner on 2026-12-17 (D19):
+  - `leynos/lody-docs` may be read and used.
+  - Lody code may be used as a correctness oracle: it may be run, and its
+    inputs and outputs observed and compared.
+  - Lody code must not be looked at. This plan applies the same rule to the
+    packages Lody runs, including `@loro-dev/flock-wasm`: no reading,
+    unpacking, disassembling, or browsing of their contents, whether from a
+    repository, an archive, or a content delivery network such as unpkg or
+    jsDelivr. Do not follow the source links in the `leynos/lody-docs`
+    evidence index.
   - Write every claim statement in the implementer's own words. Do not
-    transcribe quoted upstream text, including text that `leynos/lody-docs`
-    quotes from the package README in its evidence index.
+    transcribe upstream text that `leynos/lody-docs` quotes.
   - Cite locations, identifiers, and digests only. Public API names such as
-    `exportFile` are identifiers and may be used.
-  - Reading published registry metadata and the `leynos/lody-docs` findings is
-    permitted.
+    `exportFile` are identifiers and may be used. Published registry metadata
+    may be read.
+  - This task runs no oracle. Building and running one belongs to roadmap
+    task 1.2.3.
   - If upstream text is found in a commit, stop at once and escalate. A revert
     leaves it in history; rewriting pushed history is the owner's decision.
 - The ledger holds no verification results. A reference fixture is not
@@ -196,13 +202,14 @@ size budget.
   denied, and `allow-expect-in-tests` does not cover helpers. Severity: medium.
   Likelihood: medium. Mitigation: the `EP-P0` probe runs a throwaway scenario
   through `make lint` and `make test` before other work.
-- Risk: the upstream `LodyAI/Lody` repository is not readable from the
-  implementer's account. Severity: low. Likelihood: medium. Mitigation: host
-  check H3 is owner-only; otherwise the Lody pin's basis is recorded as
-  inherited from row E-U0.
+- Risk: the Lody pin and the package digests cannot be cross-checked against
+  Lody's own lockfile, because Lody code must not be looked at. Severity: low.
+  Likelihood: certain. Mitigation: the Lody pin's basis is recorded as
+  inherited from `leynos/lody-docs` row E-U0, and the ledger says so; the
+  oracle in task 1.2.3 pins its own lockfile.
 - Risk: evidence gathering contaminates the repository with text from a
   package published under `AGPL-3.0-only`. Severity: high. Likelihood: low.
-  Mitigation: the no-copy rule, the stop-and-escalate rule, and the review
+  Mitigation: the evidence rules, the stop-and-escalate rule, and the review
   checklist.
 - Risk: the narrative and the JSON drift apart.
   Severity: medium. Likelihood: high without a check. Mitigation:
@@ -229,11 +236,11 @@ size budget.
   are `MIT`. Murder's `Cargo.toml` declares `ISC`. Evidence: registry metadata
   read on 2026-12-17 (see `Artefacts and notes`). Impact: none on this task's
   scope, which records facts only. It is a direct input to task 1.1.2 and
-  motivates the no-copy rule.
+  motivates the evidence rules.
 - Observation: `leynos/lody-docs` publishes no licence, and its evidence index
   quotes short passages from the `@loro-dev/flock-wasm` README. Evidence: panel
   reviewer's read of the repository at the pin. Impact: decision D14 records
-  the owner's answer; the no-copy rule forbids transcribing those quotations.
+  the owner's answer; the evidence rules forbid transcribing those quotations.
 - Observation: no repository document names the "Streams adapter" that the
   roadmap requires 1.1.1 to pin. Evidence: `leynos/lody-docs` evidence row
   E-U14 identifies the Flock adapter as `dist/flock.js` inside
@@ -298,12 +305,11 @@ size budget.
   auxiliary pin, outside the five required roles. Rationale: `leynos/lody-docs`
   row E-U14 shows this module choosing the snapshot and update export calls.
   Date/Author: 2026-12-17, planning agent; model corrected after review.
-- D5. Decision (confirmed in substance by D17): hold the no-copy rule in
-  `Constraints` until task 1.1.2 records the route. Rationale: it preserves
-  every route option at no cost to this task. The panel tightened it to forbid
-  transcribing quotations and browsing package contents through content
-  delivery networks. Date/Author: 2026-12-17, planning agent and panel; owner
-  to confirm.
+- D5. Decision (superseded by D19): hold a no-copy rule until task 1.1.2
+  records the route. Rationale: it preserves every route option at no cost to
+  this task. The panel tightened it to forbid transcribing quotations and
+  browsing package contents through content delivery networks. Date/Author:
+  2026-12-17, planning agent and panel; owner to confirm.
 - D6. Decision: no Verus proof, no Kani harness, and no `proptest` property
   in this task. See `Formal verification decision`. Rationale: every obligation
   is a finite structural check over one small file, and the one derivation
@@ -369,7 +375,7 @@ size budget.
   upstream code snippets it quotes. No licence file is needed for this use,
   because both repositories have the same copyright holder. The exception
   matters: quoted upstream material inside `leynos/lody-docs` stays under the
-  no-copy rule. The owner also authorized adding a CC0 dedication there if
+  evidence rules. The owner also authorized adding a CC0 dedication there if
   needed; none was pushed, and any such dedication must exclude the quoted
   upstream material. Date/Author: 2026-12-17, owner.
 - D15. Decision: the workspace metadata store (`<workspaceId>:meta`) is
@@ -400,8 +406,17 @@ size budget.
   and still blocks its capabilities. Date/Author: 2026-12-17, owner and
   planning agent.
 
+- D19. Decision (owner ground rules): `leynos/lody-docs` may be used; Lody
+  code may be used as a correctness oracle; Lody code must not be looked at.
+  Rationale: the owner set these on 2026-12-17. They replace the provisional
+  no-copy rule of D5 with a clean-room rule: knowledge of Flock reaches Murder
+  through `leynos/lody-docs` and through observed oracle behaviour only. The
+  plan reads "Lody code" as including the packages Lody runs, which is the
+  stricter reading; the owner may relax it. Host check H3, which read Lody's
+  lockfile, was removed. Date/Author: 2026-12-17, owner.
+
 Panel verdict, 2026-12-17: revise. The data shape was judged sound. The model,
-the status table, the no-copy rule, the host checks, the milestone order, and
+the status table, the evidence rules, the host checks, the milestone order, and
 the budgets needed rework, and the dependency question had to be put to the
 owner. This revision applies those findings.
 
@@ -547,7 +562,7 @@ Trace:
 
 ```plaintext
 REQ-pins, GAP-adapter-unnamed, GAP-no-integrity, GAP-licence-facts
-  -> EP-M1 -> host checks H1-H3; EP-M2 -> INV-pins-complete, INV-pins-fixed
+  -> EP-M1 -> host checks H1-H2; EP-M2 -> INV-pins-complete, INV-pins-fixed
 REQ-elements -> EP-M1 -> EP-M2 INV-element-coverage
 REQ-classes, REQ-no-invention, GAP-claims-unclassified
   -> EP-M1 review checklist; EP-M2 INV-known-needs-direct, INV-refs-resolve
@@ -663,9 +678,9 @@ unknown enumeration value fails deserialization and is a shape violation.
   cited source being authoritative; see D13.
 - `AXIOM-registry-metadata`: `registry.npmjs.org` reports the true integrity
   digest and licence field of a published version. Host check H2 confirms only
-  that the archive matches the digest the same registry reports; H3 gives an
-  independent cross-check when available. The licence field is recorded as
-  published, not as legal advice.
+  that the archive matches the digest the same registry reports; no independent
+  cross-check is available under the evidence rules. The licence field is
+  recorded as published, not as legal advice.
 - `AXIOM-git-immutable`: a 40-digit commit identifier names fixed content.
 - `AXIOM-serde`: `serde_json` deserialization with unknown fields denied
   rejects a document that does not match the typed model.
@@ -733,7 +748,7 @@ checklist in `Validation and acceptance`.
 
 Residual gaps, which no test here closes: whether a statement is true; whether
 a citation supports it; whether a basis label was copied correctly; whether a
-digest is the right one beyond matching H2; and whether the no-copy rule was
+digest is the right one beyond matching H2; and whether the evidence rules were
 kept. These are review obligations.
 
 ### Formal verification decision
@@ -819,7 +834,7 @@ Assigned: `REQ-pins`, `REQ-elements`, `REQ-classes`, `REQ-separate-claims`,
 `REQ-isolate-gaps`, `REQ-no-invention`, `REQ-provenance`,
 `REQ-fixture-vs-native`; every `GAP-`; decisions D1, D2, D4, D8, D12, D13, D15.
 
-Run host checks H1 to H3 first and record their transcripts.
+Run host checks H1 and H2 first and record their transcripts.
 
 Write `docs/contracts/evidence-ledger.json` with `ledgerVersion` 1. Record two
 profiles, both `candidate` at revision 1: `lody-flock-0.5.0-reader-candidate`
@@ -1023,12 +1038,9 @@ repository gates. Use `/usr/bin/gh` in the same clean environment.
   ```
 
   This shows only that the archive matches what the same registry reports.
-- H3. Owner only, if the account can read `LodyAI/Lody`: at
-  `61bd9701a5ed6899a9f42787df682acfc3fd7d4b`, confirm that
-  `pnpm-workspace.yaml` pins the three versions and that `pnpm-lock.yaml`
-  carries the same three integrity digests. This is the independent cross-check
-  for H2. If the repository cannot be read, the ledger records the Lody pin's
-  basis as inherited from row E-U0 and says so.
+
+There is no check against Lody's own files: the evidence rules forbid looking
+at Lody code.
 
 ## Validation and acceptance
 
@@ -1055,7 +1067,7 @@ Done means the following, observable by a reviewer.
   For the record as a whole, the reviewer confirms: no licence or route
   decision appears; nothing was transcribed from `@loro-dev/flock-wasm`; every
   capability's status follows from its elements' claims; and each profile's
-  pins match host checks H1 to H3.
+  pins match host checks H1 and H2.
 - Roadmap acceptance: `docs/flock-profiles.md` shows the five required pins,
   the six required elements with a class for each claim, and two profiles with
   separate capability tables. Task 1.1.1 is ticked.
@@ -1074,7 +1086,7 @@ outside the repository changes. If a gate fails, read its log under `/tmp`
 before rerunning it, fix, and rerun that gate and those after it.
 
 The one step that a revert does not undo is committing upstream text. The
-no-copy rule requires stopping and escalating in that case.
+evidence rules require stopping and escalating in that case.
 
 ## Artefacts and notes
 
@@ -1182,7 +1194,6 @@ The owner alone decides or runs:
 - D7: whether ADR-0005 is written, and its status;
 - D13: whether documentation alone can support a `known-rule`;
 - D15: whether the `:meta` store is `unsupported` or an open gap;
-- host check H3;
 - whether Murder's declared `ISC` licence stands, which is task 1.1.2;
 - any history rewrite if upstream text is ever committed;
 - marking the draft pull request ready.
@@ -1197,18 +1208,22 @@ The owner alone decides or runs:
   requirements are derived from elements (D8). The status table was corrected
   from seven cases to 15, and `evidence-complete` was renamed `rules-recorded`.
   Evidence items gained a subject, a reporter, and a source kind (D13). The
-  verification field and its invariant were removed. The no-copy rule and host
-  checks were tightened. `make audit` joined the gates. The ledger is now
+  verification field and its invariant were removed. The evidence rules and
+  host checks were tightened. `make audit` joined the gates. The ledger is now
   drafted before the validator, and the ADR is written last. Validation became
   an owner choice among three options (D3). Budgets were raised before
   approval. Decisions D13 to D16 were added; the earlier D11 and D12 entries,
   which the first draft attributed to a review that had not yet reported, were
   replaced by the panel's actual findings.
 - 2026-12-17: the owner resolved D14. Findings in `leynos/lody-docs` may be
-  paraphrased here; upstream snippets it quotes remain under the no-copy rule.
-  No milestone, obligation, or scope changed.
+  paraphrased here; upstream snippets it quotes remain under the evidence
+  rules. No milestone, obligation, or scope changed.
 - 2026-12-17: recorded the owner's direction that Murder is native-only and
   never wraps upstream or `AGPL-3.0-only` code (D17), which confirms the
   no-copy rule. Recorded seven gap issues raised against `leynos/lody-docs` and
   gave open gaps an optional tracker reference (D18). Scope and milestone order
   are unchanged.
+- 2026-12-17: recorded the owner's ground rules as D19 and as the evidence
+  rules in `Constraints`: `leynos/lody-docs` may be used, Lody code may be run
+  as an oracle, and Lody code must not be looked at. Removed host check H3,
+  which read Lody's lockfile. This task still runs no oracle.
