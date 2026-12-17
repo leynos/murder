@@ -64,7 +64,11 @@ recorded as blocked, with the blocking gaps named.
     source links in the `leynos/lody-docs` evidence index.
   - Write every claim in original words. Do not transcribe upstream text that
     `leynos/lody-docs` quotes. Public API names such as `exportFile` are
-    identifiers and may be used. Published registry metadata may be read.
+    identifiers and may be used.
+  - Public package metadata may be read: what a registry publishes about a
+    package, such as its name, version, licence, description, and declared
+    dependencies. Package contents, including type declarations, are code and
+    stay closed.
   - This task runs no oracle; that belongs to roadmap task 1.2.3.
   - If upstream text is found in a commit, stop and escalate. Rewriting pushed
     history is the owner's decision.
@@ -227,10 +231,10 @@ ledger, and the scope was cut before approval. The only earlier plan,
 - D5. Decision (owner): `leynos/lody-docs` may be used; Lody code may be run
   as a correctness oracle; Lody code must not be looked at. Rationale: owner
   direction. The plan reads "Lody code" as including the packages Lody runs,
-  which is the stricter reading; the owner may relax it. The owner also
-  confirmed that `leynos/lody-docs` is the owner's copyright apart from the
-  upstream snippets it quotes, so its findings may be paraphrased here.
-  Date/Author: 2026-12-17, owner.
+  which the owner confirmed by allowing public package metadata and nothing
+  further from them. The owner also confirmed that `leynos/lody-docs` is the
+  owner's copyright apart from the upstream snippets it quotes, so its findings
+  may be paraphrased here. Date/Author: 2026-12-17, owner.
 - D6. Decision (owner): commit no hash of a document or of code that serves
   only to be checked. Rationale: owner direction: such values break tests and
   burden maintainers without protecting anything. Date/Author: 2026-12-17,
@@ -731,11 +735,10 @@ spine and dependency policy (1.2.1); corpus validation (1.2.2); the oracle and
 fixtures (1.2.3); any codec, model, or policy code; freezing a profile; Youxia
 integration; rewording design Table 6; rewriting the template users' guide.
 
-The owner alone decides: approval of this plan; whether "Lody code" in D5
-includes the packages Lody runs, as this plan assumes; whether Murder's declared
-`ISC` licence stands, which is task 1.1.2; any history rewrite if upstream
-text is ever committed; and marking the pull request ready. The owner may also
-overrule D10 (no ADR) and D11 (the `:meta` store).
+The owner alone decides: approval of this plan; whether Murder's declared `ISC`
+licence stands, which is task 1.1.2; any history rewrite if upstream text is
+ever committed; and marking the pull request ready. The owner may also overrule
+D10 (no ADR) and D11 (the `:meta` store).
 
 ## Revision note
 
@@ -751,3 +754,6 @@ overrule D10 (no ADR) and D11 (the `:meta` store).
   test, the manifest agreement test, the dependency probe, and the proposed
   ADR. Decisions were renumbered D1 to D12; this plan is unapproved, so no
   earlier numbering was relied upon. Remaining work is three milestones.
+- 2026-12-17: the owner confirmed that public package metadata may be read.
+  Package contents stay closed, so D5 stands as written and is no longer an
+  open question.
