@@ -32,8 +32,8 @@ initial reader profile and the separate authoring profile, and can open
 `docs/contracts/evidence-ledger.json` to find every pin, evidence citation, and
 claim behind them. Running `make test` fails if the ledger is structurally
 unsound: a rule with no directly read citation, a capability whose stated
-status its own claims do not justify, a missing or altered pin, or a narrative
-table that disagrees with the ledger.
+status its own claims do not justify, a missing pin, or a narrative table that
+disagrees with the ledger.
 
 The tests check structure. They cannot check that a statement is true or that a
 citation supports it. Those remain review obligations, with a checklist in
@@ -83,13 +83,20 @@ validates, and is reviewed.
     evidence index.
   - Write every claim statement in the implementer's own words. Do not
     transcribe upstream text that `leynos/lody-docs` quotes.
-  - Cite locations, identifiers, and digests only. Public API names such as
+  - Cite locations and identifiers only. Public API names such as
     `exportFile` are identifiers and may be used. Published registry metadata
     may be read.
   - This task runs no oracle. Building and running one belongs to roadmap
     task 1.2.3.
   - If upstream text is found in a commit, stop at once and escalate. A revert
     leaves it in history; rewriting pushed history is the owner's decision.
+- Commit no content hash that exists only to be checked. No test may assert
+  the value of a commit identifier, blob identifier, or package digest, and the
+  ledger records no package digest or document blob identifier. The owner set
+  this on 2026-12-17 (D20): such values break tests and burden maintainers
+  without protecting anything. The two git revisions that identify the pinned
+  `leynos/lody-docs` and Lody baselines stay, as data, because the roadmap
+  requires those pins and the design already states them.
 - The ledger holds no verification results. A reference fixture is not
   verified native behaviour, and neither exists yet. Later manifests and
   conformance reports refer to claim identifiers; the ledger does not refer to
@@ -202,11 +209,11 @@ size budget.
   denied, and `allow-expect-in-tests` does not cover helpers. Severity: medium.
   Likelihood: medium. Mitigation: the `EP-P0` probe runs a throwaway scenario
   through `make lint` and `make test` before other work.
-- Risk: the Lody pin and the package digests cannot be cross-checked against
-  Lody's own lockfile, because Lody code must not be looked at. Severity: low.
-  Likelihood: certain. Mitigation: the Lody pin's basis is recorded as
-  inherited from `leynos/lody-docs` row E-U0, and the ledger says so; the
-  oracle in task 1.2.3 pins its own lockfile.
+- Risk: the Lody pin cannot be cross-checked against Lody's own files, because
+  Lody code must not be looked at. Severity: low. Likelihood: certain.
+  Mitigation: the Lody pin's basis is recorded as inherited from
+  `leynos/lody-docs` row E-U0, and the ledger says so; the oracle in task 1.2.3
+  pins its own lockfile.
 - Risk: evidence gathering contaminates the repository with text from a
   package published under `AGPL-3.0-only`. Severity: high. Likelihood: low.
   Mitigation: the evidence rules, the stop-and-escalate rule, and the review
@@ -300,11 +307,11 @@ size budget.
   and panel; owner to choose.
 - D4. Decision: "Streams adapter" means the Flock adapter module
   `dist/flock.js` in `@loro-dev/streams-crdt` 0.20.0. Its pin records the
-  package version, the registry integrity digest, and the module path. The
-  package's exact dependency `@loro-dev/streams-client` is recorded as an
-  auxiliary pin, outside the five required roles. Rationale: `leynos/lody-docs`
-  row E-U14 shows this module choosing the snapshot and update export calls.
-  Date/Author: 2026-12-17, planning agent; model corrected after review.
+  package version and the module path. The package's exact dependency
+  `@loro-dev/streams-client` is recorded as an auxiliary pin, outside the five
+  required roles. Rationale: `leynos/lody-docs` row E-U14 shows this module
+  choosing the snapshot and update export calls. Date/Author: 2026-12-17,
+  planning agent; model corrected after review.
 - D5. Decision (superseded by D19): hold a no-copy rule until task 1.1.2
   records the route. Rationale: it preserves every route option at no cost to
   this task. The panel tightened it to forbid transcribing quotations and
@@ -414,6 +421,14 @@ size budget.
   plan reads "Lody code" as including the packages Lody runs, which is the
   stricter reading; the owner may relax it. Host check H3, which read Lody's
   lockfile, was removed. Date/Author: 2026-12-17, owner.
+
+- D20. Decision (owner direction): commit no hash of a document or of code
+  that serves only to be checked by a test. Rationale: the owner set this on
+  2026-12-17. The plan had a test asserting hard-coded pin values, a recorded
+  blob identifier for the upstream evidence index, package integrity digests,
+  and a commit reference on each Murder-decision evidence item. All four are
+  removed. Pin immutability now rests on the lifecycle rule and review, not on
+  a test. Date/Author: 2026-12-17, owner.
 
 Panel verdict, 2026-12-17: revise. The data shape was judged sound. The model,
 the status table, the evidence rules, the host checks, the milestone order, and
@@ -553,7 +568,6 @@ Requirements derived from them:
 Observed gaps in the base tree:
 
 - `GAP-adapter-unnamed`: the Streams adapter is not identified.
-- `GAP-no-integrity`: package pins carry versions but no digests.
 - `GAP-licence-facts`: no published licence is recorded for any pin.
 - `GAP-claims-unclassified`: rules, guesses, and exclusions are mixed in prose.
 - `GAP-authoring-claim`: no authoring profile identifier or claim exists.
@@ -561,8 +575,8 @@ Observed gaps in the base tree:
 Trace:
 
 ```plaintext
-REQ-pins, GAP-adapter-unnamed, GAP-no-integrity, GAP-licence-facts
-  -> EP-M1 -> host checks H1-H2; EP-M2 -> INV-pins-complete, INV-pins-fixed
+REQ-pins, GAP-adapter-unnamed, GAP-licence-facts
+  -> EP-M1 -> host check H1; EP-M2 -> INV-pins-complete
 REQ-elements -> EP-M1 -> EP-M2 INV-element-coverage
 REQ-classes, REQ-no-invention, GAP-claims-unclassified
   -> EP-M1 review checklist; EP-M2 INV-known-needs-direct, INV-refs-resolve
@@ -571,7 +585,7 @@ REQ-separate-claims, GAP-authoring-claim
 REQ-isolate-gaps -> EP-M1 -> EP-M2 INV-gap-attached, INV-status-derived
 REQ-provenance -> EP-M1 -> EP-M2 INV-refs-resolve (subject and reporter pins)
 REQ-fixture-vs-native -> EP-M1 narrative banner; no verification field (D8)
-REQ-immutable-profile -> EP-M2 INV-pins-fixed; EP-M3 ADR-0005 lifecycle rule
+REQ-immutable-profile -> EP-M3 ADR-0005 lifecycle rule; review checklist
 ```
 
 Under option C, each `EP-M2` item above is discharged by the review checklist
@@ -588,18 +602,17 @@ fixture manifest does.
   lifecycle (`candidate` or `frozen`), and a revision number.
 - Pins: each has a role, the profile identifiers it serves, a kind
   (`git-revision` or `npm-package`), a name, a revision or version, an optional
-  module path, an integrity digest for packages, a published licence string or
-  `not-published`, and a retrieval date. The required roles are `lody`,
-  `lody-docs`, `flock`, `loro-repo`, and `streams-adapter`. Auxiliary roles,
-  such as `streams-client`, are allowed.
-- Evidence items: each has an identifier, a subject (a pin role, or a path and
-  revision in this repository for a Murder decision), an optional reporter pin
-  (`lody-docs` when the item is one of its rows), a locator, an optional
-  upstream identifier such as E-U14, a basis, and a source kind. The bases are
-  `upstream-read`, `upstream-checked`, `upstream-reported`,
-  `registry-metadata`, and `murder-decision`. The source kinds are
-  `documentation`, `type-declaration`, `implementation-source`,
-  `executed-behaviour`, `registry-metadata`, and `murder-design`.
+  module path, a published licence string or `not-published`, and a retrieval
+  date. The required roles are `lody`, `lody-docs`, `flock`, `loro-repo`, and
+  `streams-adapter`. Auxiliary roles, such as `streams-client`, are allowed.
+- Evidence items: each has an identifier, a subject (a pin role, or a path in
+  this repository for a Murder decision), an optional reporter pin (`lody-docs`
+  when the item is one of its rows), a locator, an optional upstream identifier
+  such as E-U14, a basis, and a source kind. The bases are `upstream-read`,
+  `upstream-checked`, `upstream-reported`, `registry-metadata`, and
+  `murder-decision`. The source kinds are `documentation`, `type-declaration`,
+  `implementation-source`, `executed-behaviour`, `registry-metadata`, and
+  `murder-design`.
 - Claims: each has an identifier, an element, a non-empty set of profile
   identifiers, a class from D2, a statement, and evidence references. An
   `open-gap` that applies to both a reader and an authoring profile also
@@ -632,11 +645,8 @@ unknown enumeration value fails deserialization and is a shape violation.
 
 - `INV-pins-complete`: for each profile, the five required roles each appear
   exactly once among the pins serving it. A git pin has a 40-digit hexadecimal
-  revision. A package pin has a version and a `sha512` integrity digest. Every
-  pin has a retrieval date and a licence value.
-- `INV-pins-fixed`: for each profile identifier, the pin tuples of name and
-  revision, or name, version, and digest, equal a table hard-coded in the test.
-  Changing a pin without a new identifier therefore fails.
+  revision. A package pin has a version. Every pin has a retrieval date and a
+  licence value. The check is on shape only; no test asserts a pin's value.
 - `INV-refs-resolve`: identifiers are unique within their set, and every
   reference resolves: pin to profile, evidence to subject and reporter pin,
   claim to profile and evidence, capability to profile.
@@ -676,11 +686,9 @@ unknown enumeration value fails deserialization and is a shape violation.
   "Checked" describes the cited upstream lines correctly. This task does not
   re-read package contents. Every known rule depends on this axiom, and on the
   cited source being authoritative; see D13.
-- `AXIOM-registry-metadata`: `registry.npmjs.org` reports the true integrity
-  digest and licence field of a published version. Host check H2 confirms only
-  that the archive matches the digest the same registry reports; no independent
-  cross-check is available under the evidence rules. The licence field is
-  recorded as published, not as legal advice.
+- `AXIOM-registry-metadata`: `registry.npmjs.org` reports the true version
+  and licence field of a published package. The licence field is recorded as
+  published, not as legal advice.
 - `AXIOM-git-immutable`: a 40-digit commit identifier names fixed content.
 - `AXIOM-serde`: `serde_json` deserialization with unknown fields denied
   rejects a document that does not match the typed model.
@@ -708,12 +716,11 @@ checklist in `Validation and acceptance`.
   the meaningful failure is the validator missing a defect. Domain: at least
   one defect for every violation variant: a duplicate identifier in each set; a
   dangling reference in each direction; a missing required role; a duplicated
-  role; a malformed revision; a missing digest; a changed pin under an
-  unchanged profile identifier; a known rule with only `upstream-reported`
-  evidence; a known rule with no evidence; a policy with no decision evidence;
-  a missing element for each profile kind; an unjustified gap spanning both
-  kinds; a gap whose element no capability lists; a capability with no required
-  claim; and a wrong stated status. Artefact:
+  role; a malformed revision; a missing package version; a known rule with only
+  `upstream-reported` evidence; a known rule with no evidence; a policy with no
+  decision evidence; a missing element for each profile kind; an unjustified
+  gap spanning both kinds; a gap whose element no capability lists; a
+  capability with no required claim; and a wrong stated status. Artefact:
   `tests/evidence_ledger/defects.rs`. Evidence:
   `cargo nextest run --test evidence_ledger defects::` passes. Red first:
   against a validator that returns nothing, every defect case fails.
@@ -748,8 +755,8 @@ checklist in `Validation and acceptance`.
 
 Residual gaps, which no test here closes: whether a statement is true; whether
 a citation supports it; whether a basis label was copied correctly; whether a
-digest is the right one beyond matching H2; and whether the evidence rules were
-kept. These are review obligations.
+pin was changed without a new profile identifier; and whether the evidence
+rules were kept. These are review obligations.
 
 ### Formal verification decision
 
@@ -834,7 +841,7 @@ Assigned: `REQ-pins`, `REQ-elements`, `REQ-classes`, `REQ-separate-claims`,
 `REQ-isolate-gaps`, `REQ-no-invention`, `REQ-provenance`,
 `REQ-fixture-vs-native`; every `GAP-`; decisions D1, D2, D4, D8, D12, D13, D15.
 
-Run host checks H1 and H2 first and record their transcripts.
+Run host check H1 first and record its transcript.
 
 Write `docs/contracts/evidence-ledger.json` with `ledgerVersion` 1. Record two
 profiles, both `candidate` at revision 1: `lody-flock-0.5.0-reader-candidate`
@@ -846,7 +853,7 @@ Record one evidence item for each `leynos/lody-docs` row relied upon. Copy its
 identifier and basis exactly. Set its reporter to `lody-docs` and its subject
 to the pin the row is about, so that every item derived from
 `@loro-dev/flock-wasm` is identifiable. Record one item for each design section
-that states a Murder policy, with this repository's path and the commit read.
+that states a Murder policy, with this repository's path and section.
 
 Derive the claims by reading the pinned `leynos/lody-docs` Flock documents and
 design §§2.2, 4, 5, and 7. Write each statement in original words. The seed
@@ -1015,32 +1022,17 @@ and `GIT_SSH_COMMAND=/usr/bin/ssh` set.
 Host or owner checks. These need network access or credentials and are not
 repository gates. Use `/usr/bin/gh` in the same clean environment.
 
-- H1. Confirm the `leynos/lody-docs` pin and fix the evidence index's content.
-  The first command must print the pinned identifier; record the blob
-  identifier the second prints in the ledger's evidence for the index.
+- H1. Confirm that the `leynos/lody-docs` pin exists, and read each package's
+  published licence. The first command must print the pinned identifier.
 
   ```sh
   pin=fce1be8092f7db763598e986fc96288fe94302c8
   /usr/bin/gh api "repos/leynos/lody-docs/commits/$pin" --jq .sha
-  /usr/bin/gh api "repos/leynos/lody-docs/contents/docs/flock-protocol/evidence.md?ref=$pin" --jq .sha
+  curl -fsS "https://registry.npmjs.org/$name/$version" | jq -r '.version, (.license // "not-published")'
   ```
 
-- H2. For each package pin, confirm the registry digest against the archive
-  by streaming it, without saving or unpacking it, and compare with the value
-  written in the ledger. Both lines printed must be identical.
-
-  ```sh
-  meta=$(curl -fsS "https://registry.npmjs.org/$name/$version")
-  printf '%s\n' "$meta" | jq -r '.dist.integrity'
-  printf 'sha512-%s\n' "$(curl -fsSL "$(printf '%s' "$meta" | jq -r .dist.tarball)" \
-    | openssl dgst -sha512 -binary | base64 -w0)"
-  printf '%s\n' "$meta" | jq -r '.license // "not-published"'
-  ```
-
-  This shows only that the archive matches what the same registry reports.
-
-There is no check against Lody's own files: the evidence rules forbid looking
-at Lody code.
+There is no check against Lody's own files, and no archive is downloaded: the
+evidence rules forbid looking at Lody code, and no digest is recorded.
 
 ## Validation and acceptance
 
@@ -1067,7 +1059,8 @@ Done means the following, observable by a reviewer.
   For the record as a whole, the reviewer confirms: no licence or route
   decision appears; nothing was transcribed from `@loro-dev/flock-wasm`; every
   capability's status follows from its elements' claims; and each profile's
-  pins match host checks H1 and H2.
+  pins match host check H1, and no pin changed under an existing profile
+  identifier.
 - Roadmap acceptance: `docs/flock-profiles.md` shows the five required pins,
   the six required elements with a class for each claim, and two profiles with
   separate capability tables. Task 1.1.1 is ticked.
@@ -1101,18 +1094,15 @@ leynos/lody-docs  fce1be8092f7db763598e986fc96288fe94302c8
   evidence.md E-U14: streams-crdt dist/flock.js lines 109-124 (basis Read)
   A reviewer reported the pin is an ancestor of main, four commits behind.
 
-registry.npmjs.org (read through a scraping service; re-verify with H2)
+registry.npmjs.org (read through a scraping service; re-verify with H1)
   @loro-dev/flock-wasm 0.5.0    licence AGPL-3.0-only
-    sha512-gfjAXSd/OewCCH1wVnOhmFdXD40p0ZPGHfGW/tIxBvqO+qcvtdH37QTYWi4PQdKXMHHH7jfGXX4Oitguf+0pkg==
   loro-repo 0.25.0              licence MIT
-    sha512-oVFBdLEbHTGG/Wa+iiFs9r+BbhqCH0PETPJOGEGjEEFsOI3uQFiJQYdOUUvzXPniUf7x+SQEW7KI/N3ZhyBYeQ==
   @loro-dev/streams-crdt 0.20.0 licence MIT; depends on
-    @loro-dev/streams-client 0.12.2 (digest not yet read)
-    sha512-FZ7LbZwE/9BwWW94ADyKvc3SnBVFjroXsxOhfhiV8uU1RS9QISA589s591++ZaIGzCJoi8PTu3ZYGTSGL9JZNw==
+    @loro-dev/streams-client 0.12.2
 ```
 
 Gaps raised against `leynos/lody-docs` on 2026-12-17, after reading its Flock
-documents on `main` at `47451ef7842d4fee4e53718a7930d8c77eba8a51`:
+documents on `main`:
 
 ```plaintext
 #7   tuple-key encoding and ordering
@@ -1153,7 +1143,7 @@ pub(crate) enum CapabilityStatus { Blocked, AssumptionDependent, RulesRecorded }
 pub(crate) fn derive_status(classes: &BTreeSet<ClaimClass>) -> Option<CapabilityStatus>;
 
 /// Returns every invariant violation in `ledger`; empty when admissible.
-pub(crate) fn validate(ledger: &Ledger, expected_pins: &PinTable) -> Vec<LedgerViolation>;
+pub(crate) fn validate(ledger: &Ledger) -> Vec<LedgerViolation>;
 ```
 
 `LedgerViolation` is an enum with one variant per invariant, each carrying the
@@ -1227,3 +1217,7 @@ The owner alone decides or runs:
   rules in `Constraints`: `leynos/lody-docs` may be used, Lody code may be run
   as an oracle, and Lody code must not be looked at. Removed host check H3,
   which read Lody's lockfile. This task still runs no oracle.
+- 2026-12-17: applied the owner's direction to commit no check-only hashes
+  (D20). Removed `INV-pins-fixed`, package digests, the evidence index's blob
+  identifier, commit references on Murder-decision evidence, and host check H2.
+  Pins keep versions and the two baseline revisions as data only.
