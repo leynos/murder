@@ -58,6 +58,11 @@ validates, and is reviewed.
 - Implementation begins only after the owner approves this plan and answers
   the decisions listed under "What the owner alone decides". Planning changes
   this file only.
+- Murder implements Flock natively, as a binary built from Rust source in
+  this repository. It does not wrap, link, translate, or depend on upstream
+  Flock code, and never on code published under `AGPL-3.0-only`. The owner
+  stated this on 2026-12-17 (D17). No claim, capability, or route recorded here
+  may assume otherwise.
 - Reading and authoring remain separate compatibility profiles with separate
   identifiers and separate support claims.
 - The record must not invent a wire rule. An element whose rule is not
@@ -211,7 +216,7 @@ size budget.
 
 - [x] (2026-12-17) Reconnaissance, upstream evidence check, and initial draft.
 - [x] (2026-12-17) Expert-panel design review received and applied.
-- [ ] Plan approved by the owner, with decisions D3, D5, D7, and D13.
+- [ ] Plan approved by the owner, with decisions D3, D7, D13, and D15.
 - [ ] `EP-P0` dependency and lint feasibility probe (options A and B only).
 - [ ] `EP-M1` recorded pins, evidence, claims, and profile narrative.
 - [ ] `EP-M2` ledger validator with rejected defects (options A and B only).
@@ -293,11 +298,12 @@ size budget.
   auxiliary pin, outside the five required roles. Rationale: `leynos/lody-docs`
   row E-U14 shows this module choosing the snapshot and update export calls.
   Date/Author: 2026-12-17, planning agent; model corrected after review.
-- D5. Decision (needs owner approval): hold the no-copy rule in `Constraints`
-  until task 1.1.2 decides the route. Rationale: it preserves every route
-  option at no cost to this task. The panel tightened it to forbid transcribing
-  quotations and browsing package contents through content delivery networks.
-  Date/Author: 2026-12-17, planning agent and panel; owner to confirm.
+- D5. Decision (confirmed in substance by D17): hold the no-copy rule in
+  `Constraints` until task 1.1.2 records the route. Rationale: it preserves
+  every route option at no cost to this task. The panel tightened it to forbid
+  transcribing quotations and browsing package contents through content
+  delivery networks. Date/Author: 2026-12-17, planning agent and panel; owner
+  to confirm.
 - D6. Decision: no Verus proof, no Kani harness, and no `proptest` property
   in this task. See `Formal verification decision`. Rationale: every obligation
   is a finite structural check over one small file, and the one derivation
@@ -377,6 +383,22 @@ size budget.
   claims and raising the revision. Its route and licence decision live in its
   own record, which cites claim identifiers. Rationale: the panel noted the
   first draft gave task 1.1.2 no write path. Date/Author: 2026-12-17, panel.
+
+- D17. Decision (owner direction): Murder is a native Rust implementation
+  built from its own source. Wrapping or depending on upstream Flock code is
+  excluded, and `AGPL-3.0-only` code is excluded outright. Rationale: the owner
+  stated this on 2026-12-17 after planning found that the npm package describes
+  itself as bindings for an upstream Rust library whose source is not publicly
+  readable. This narrows task 1.1.2 to recording an independent format route;
+  obtaining or wrapping the upstream library is not an option for it to weigh.
+  Date/Author: 2026-12-17, owner.
+- D18. Decision: each open gap that upstream documentation must close cites
+  its `leynos/lody-docs` issue. The ledger's `open-gap` claims carry an
+  optional tracker reference for this. Rationale: the owner asked for gaps in
+  `leynos/lody-docs` to be raised as issues, and seven were filed on
+  2026-12-17; see `Artefacts and notes`. A gap with a tracker is still a gap
+  and still blocks its capabilities. Date/Author: 2026-12-17, owner and
+  planning agent.
 
 Panel verdict, 2026-12-17: revise. The data shape was judged sound. The model,
 the status table, the no-copy rule, the host checks, the milestone order, and
@@ -566,9 +588,9 @@ fixture manifest does.
 - Claims: each has an identifier, an element, a non-empty set of profile
   identifiers, a class from D2, a statement, and evidence references. An
   `open-gap` that applies to both a reader and an authoring profile also
-  carries a justification. The elements are `snapshot`, `delta`, `tuple-key`,
-  `clock`, `tombstone`, `version-summary`, `merge`, `value`, `change`,
-  `failure`, and `scope`.
+  carries a justification, and any `open-gap` may carry a tracker reference.
+  The elements are `snapshot`, `delta`, `tuple-key`, `clock`, `tombstone`,
+  `version-summary`, `merge`, `value`, `change`, `failure`, and `scope`.
 - Capabilities: each has an identifier, one profile identifier, a non-empty
   list of elements, and a stated status.
 
@@ -1077,6 +1099,23 @@ registry.npmjs.org (read through a scraping service; re-verify with H2)
     sha512-FZ7LbZwE/9BwWW94ADyKvc3SnBVFjroXsxOhfhiV8uU1RS9QISA589s591++ZaIGzCJoi8PTu3ZYGTSGL9JZNw==
 ```
 
+Gaps raised against `leynos/lody-docs` on 2026-12-17, after reading its Flock
+documents on `main` at `47451ef7842d4fee4e53718a7930d8c77eba8a51`:
+
+```plaintext
+#7   tuple-key encoding and ordering
+#8   binary snapshot format from exportFile()
+#9   JSON update bundle from exportJson()
+#10  clock representation, ranges, and peerId comparison
+#11  local write clock allocation (authoring only)
+#12  version() and inclusiveVersion() representation and semantics
+#13  stream record framing and compression
+#2   :meta store schema and replication contract (already open)
+```
+
+Each asks for findings from black-box observation of the published package, in
+original words, with no upstream text copied.
+
 Planning method: the `codegraph-mcp`, `kani`, `rust-router`, `verus`, and
 `execplans` skills all loaded; none needed a fallback. Three reconnaissance
 agents surveyed tooling, design evidence, and roadmap dependencies. Three
@@ -1137,9 +1176,9 @@ The owner alone decides or runs:
 
 - approval of this plan;
 - D3: validation option A, B, or C;
-- D5: the no-copy rule, and whether an implementer who has read findings
-  derived from the `AGPL-3.0-only` package may later write the codec, which is
-  a question for task 1.1.2;
+- whether an implementer who has read findings derived from the
+  `AGPL-3.0-only` package may later write the codec, which is a question for
+  task 1.1.2;
 - D7: whether ADR-0005 is written, and its status;
 - D13: whether documentation alone can support a `known-rule`;
 - D15: whether the `:meta` store is `unsupported` or an open gap;
@@ -1168,3 +1207,8 @@ The owner alone decides or runs:
 - 2026-12-17: the owner resolved D14. Findings in `leynos/lody-docs` may be
   paraphrased here; upstream snippets it quotes remain under the no-copy rule.
   No milestone, obligation, or scope changed.
+- 2026-12-17: recorded the owner's direction that Murder is native-only and
+  never wraps upstream or `AGPL-3.0-only` code (D17), which confirms the
+  no-copy rule. Recorded seven gap issues raised against `leynos/lody-docs` and
+  gave open gaps an optional tracker reference (D18). Scope and milestone order
+  are unchanged.
