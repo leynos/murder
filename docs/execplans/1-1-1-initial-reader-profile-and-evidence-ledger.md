@@ -266,12 +266,19 @@ ledger, and the scope was cut before approval. The only earlier plan,
   developers' guide. Rationale: the ledger refines the evidence model that
   design §2 already sets out; it does not change an architectural choice. The
   owner may ask for an ADR. Date/Author: 2026-12-17, planning agent.
-- D11. Decision: the workspace metadata store (`<workspaceId>:meta`) is
-  recorded as `unsupported` in both profiles. Rationale: design §5.2 and §11
-  place it outside the initial Flock reader, and `leynos/lody-docs` issue 2
-  already tracks its representation. Recording it as an open gap would block
-  reading capabilities it does not affect. Date/Author: 2026-12-17, planning
-  agent.
+- D11. Decision (owner): the workspace metadata store (`<workspaceId>:meta`)
+  is recorded as an `open-gap` under its own element, `metadata-store`, in the
+  reader profile. One reader capability, "session catalogue coverage", lists
+  that element and is therefore `blocked`. No other capability lists it, so
+  reading machine and workspace Flocks is unaffected. The gap cites
+  `leynos/lody-docs` issue 23, with issue 2 as the wider contract. Writing to
+  the store is `unsupported` in the authoring profile. Rationale: the store is
+  in live use by Lody and is itself a Flock, and the design calls it unresolved
+  and requires separate qualification before a complete session catalogue is
+  claimed. "Unsupported" would read as a deliberate exclusion. An earlier draft
+  chose `unsupported` to avoid blocking unrelated capabilities; a separate
+  element achieves that honestly. Date/Author: 2026-12-18, owner, on the
+  planning agent's recommendation.
 - D12. Decision: an open gap that upstream documentation must close cites its
   `leynos/lody-docs` issue. Rationale: the owner asked for those gaps to be
   raised as issues. A gap with a tracker still blocks its capabilities.
@@ -387,7 +394,7 @@ The ledger is one JSON document with camelCase keys and a `ledgerVersion`.
 - Claims: identifier, element, the profiles it applies to, class, statement,
   evidence references, and an optional tracker for an open gap. The elements are
   `snapshot`, `delta`, `tuple-key`, `clock`, `tombstone`, `version-summary`,
-  `merge`, `value`, `change`, `failure`, and `scope`.
+  `merge`, `value`, `change`, `failure`, `metadata-store`, and `scope`.
 - Capabilities: identifier, profile, a list of elements, and a stated status.
 
 A capability's required claims are derived as D8 states. Its status is the
@@ -520,6 +527,8 @@ decides each class.
   encoding and ordering; the binary snapshot format; the JSON update bundle;
   clock representation, ranges, and peer comparison; the representation of the
   version summaries; stream record framing and compression.
+- Expected open gap for the session catalogue only (D11): what a read-only
+  reader needs from the `:meta` store.
 - Expected open gaps for authoring only: the local clock allocation rule;
   delta export; snapshot export.
 - Expected assumptions: local writes outrank superseded entries; findings
@@ -527,13 +536,14 @@ decides each class.
 - Expected Murder policies: reject or quarantine differing same-key
   equal-clock entries; infer no prohibition on different keys sharing a clock;
   the typed failure categories of design §4.2.
-- Expected unsupported cases: the `:meta` store (D11); schedule and
+- Expected unsupported cases: writing to the `:meta` store (D11); schedule and
   collaboration index families; protected or encrypted envelopes; the local
   peer protocol; tombstone collection; remote mutation by an observer.
 
-Record the reader capabilities from replica boundary §6 and the authoring
-capabilities (clock allocation, delta export, snapshot export, publication),
-each naming its elements. State each status by applying the rule by hand.
+Record the reader capabilities from replica boundary §6, plus session catalogue
+coverage (D11), and the authoring capabilities (clock allocation, delta export,
+snapshot export, publication), each naming its elements. State each status by
+applying the rule by hand.
 
 Write `docs/flock-profiles.md`: status and date; a statement that no claim is
 confirmed by fixtures or native conformance and that no status means supported;
@@ -697,7 +707,13 @@ Issues raised against `leynos/lody-docs` on 2026-12-17:
 #12  version() and inclusiveVersion() representation and semantics
 #13  stream record framing and compression
 #2   :meta store schema and replication contract (already open)
+#23  what a read-only reader needs from the :meta store (raised 2026-12-18)
 ```
+
+Issue 9 was closed as completed on 2026-12-17, after the pinned
+`leynos/lody-docs` revision. `EP-M1` classifies claims from the pinned
+revision, so the update-bundle gap stays open there unless the owner moves the
+pin.
 
 Planning method: the `codegraph-mcp`, `kani`, `rust-router`, `verus`, and
 `execplans` skills loaded without fallback. The codegraph server later failed
@@ -737,8 +753,9 @@ integration; rewording design Table 6; rewriting the template users' guide.
 
 The owner alone decides: approval of this plan; whether Murder's declared `ISC`
 licence stands, which is task 1.1.2; any history rewrite if upstream text is
-ever committed; and marking the pull request ready. The owner may also overrule
-D10 (no ADR) and D11 (the `:meta` store).
+ever committed; marking the pull request ready; and whether to move the
+`leynos/lody-docs` pin to a revision that includes the answer to issue 9. The
+owner may also overrule D10 (no ADR).
 
 ## Revision note
 
@@ -757,3 +774,6 @@ D10 (no ADR) and D11 (the `:meta` store).
 - 2026-12-17: the owner confirmed that public package metadata may be read.
   Package contents stay closed, so D5 stands as written and is no longer an
   open question.
+- 2026-12-18: the owner chose to record the `:meta` store as an open gap
+  (D11), with its own element and a blocked "session catalogue coverage"
+  capability. Issue 23 was raised against `leynos/lody-docs`.
