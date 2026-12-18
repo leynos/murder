@@ -139,7 +139,7 @@ git diff --numstat origin/main...HEAD -- . ":(exclude)$plan" | awk '
 - Ambiguity: a claim disputed between two classes after reading the evidence.
   Record the weaker class and escalate.
 
-The estimate is 11 files, about 300 lines of test code, about 10 lines of
+The estimate is 12 files, about 300 lines of test code, about 10 lines of
 configuration, and about 950 lines of documentation, of which the ledger is
 about 700. Each limit adds roughly 40 per cent. An earlier draft budgeted 1,300
 code lines for a far larger validator; the owner asked for a ledger tested as a
@@ -283,6 +283,16 @@ ledger, and the scope was cut before approval. The only earlier plan,
   `leynos/lody-docs` issue. Rationale: the owner asked for those gaps to be
   raised as issues. A gap with a tracker still blocks its capabilities.
   Date/Author: 2026-12-17, owner and planning agent.
+- D13. Decision (owner): move the `leynos/lody-docs` pin forward. `EP-M1`
+  pins the head of that repository's `main` branch on the day the ledger is
+  written, no earlier than `6d99c2efd2544890c9bba610cd7469fd99ef41e3`, which
+  answers issue 9. The same milestone updates every live statement of the old
+  pin in this repository so the design and the ledger agree. Rationale:
+  upstream is answering the gap issues, and a ledger built on the older
+  revision would record gaps that are already closed. Checked on 2026-12-18:
+  `main` at `9900d45a8a42e5322f38e87eccc40de2a395e975` also answers issue 7 and
+  still describes the same Lody revision and package versions. Date/Author:
+  2026-12-18, owner.
 
 ## Outcomes & retrospective
 
@@ -322,13 +332,13 @@ The documents that govern this task are these.
 - `docs/repository-layout.md` omits `docs/contracts/` and `docs/execplans/`
   and still names `tests/stub.rs`.
 
-The upstream evidence is `leynos/lody-docs` at
-`fce1be8092f7db763598e986fc96288fe94302c8`, directory `docs/flock-protocol/`.
-Its evidence index gives each cited source an identifier such as E-U14 and a
-basis: "Read", "Checked" (reported, then read to confirm), or "Reported" (not
-re-read). Read `README.md`, `data-model.md`, `replication.md`,
-`observations.md`, and `evidence.md` there. Do not follow its links into Lody
-or package source.
+The upstream evidence is `leynos/lody-docs`, directory `docs/flock-protocol/`,
+at the revision `EP-M1` pins (D13). The design currently states the older pin
+`fce1be8092f7db763598e986fc96288fe94302c8`. Its evidence index gives each cited
+source an identifier such as E-U14 and a basis: "Read", "Checked" (reported,
+then read to confirm), or "Reported" (not re-read). Read `README.md`,
+`data-model.md`, `replication.md`, `observations.md`, and `evidence.md` there.
+Do not follow its links into Lody or package source.
 
 The gates are Makefile targets: `make check-fmt`, `make lint`, `make typecheck`,
 `make test`, `make test-ui` (a no-op today), `make test-workflow-contracts`,
@@ -504,6 +514,16 @@ would clarify, and the three tests above already state its promises.
 
 Assigned: every `REQ-`; decisions D1, D2, D3, D8, D9, D11, D12.
 
+Choose the `leynos/lody-docs` pin (D13): the head of `main`, recorded once and
+used for every citation. Confirm that its Flock overview names the same Lody
+revision and package versions as `Artefacts and notes`; if it does not, stop
+under the evidence tolerance. Replace the old pin where this repository states
+it as current: `docs/murder-design.md` §2.1 and its footnote links, the
+`flock-docs` link in `docs/roadmap.md`, and `lodyDocsRevision` in
+`docs/contracts/fixture-manifest.example.json`. Re-read each design statement
+that cites a moved footnote and correct any the newer documents contradict.
+Leave `docs/execplans/define-native-flock-design.md` alone; it is historical.
+
 Run host check H1. Write `docs/contracts/evidence-ledger.json` with
 `ledgerVersion` 1 and two profiles, both `candidate` at revision 1:
 `lody-flock-0.5.0-reader-candidate` and
@@ -523,9 +543,11 @@ decides each class.
   absent key is a no-op; the two version summaries and how they differ;
   snapshots come from `exportFile` and updates from `exportJson(fromVersion)`;
   a version summary does not prove coverage.
-- Expected open gaps for reading, each citing its upstream issue: tuple-key
-  encoding and ordering; the binary snapshot format; the JSON update bundle;
-  clock representation, ranges, and peer comparison; the representation of the
+- Expected open gaps for reading, each citing its upstream issue, unless the
+  pinned documents now answer them, as they are expected to for tuple-key
+  encoding and ordering and for the JSON update bundle: tuple-key encoding and
+  ordering; the binary snapshot format; the JSON update bundle; clock
+  representation, ranges, and peer comparison; the representation of the
   version summaries; stream record framing and compression.
 - Expected open gap for the session catalogue only (D11): what a read-only
   reader needs from the `:meta` store.
@@ -650,7 +672,7 @@ that the `leynos/lody-docs` pin exists and reads each package's published
 version and licence. The first command must print the pinned identifier.
 
 ```sh
-pin=fce1be8092f7db763598e986fc96288fe94302c8
+pin="$(jq -r '.pins[] | select(.role == "lody-docs") | .revision' docs/contracts/evidence-ledger.json)"
 /usr/bin/gh api "repos/leynos/lody-docs/commits/$pin" --jq .sha
 curl -fsS "https://registry.npmjs.org/$name/$version" | jq -r '.version, (.license // "not-published")'
 ```
@@ -689,7 +711,7 @@ evidence rules require stopping and escalating.
 Observations from planning on 2026-12-17, to be confirmed by host check H1.
 
 ```plaintext
-leynos/lody-docs  fce1be8092f7db763598e986fc96288fe94302c8
+leynos/lody-docs  head of main when EP-M1 starts (D13); 9900d45a8a42 on 2026-12-18
   Lody (LodyAI/Lody) at 61bd9701a5ed6899a9f42787df682acfc3fd7d4b, per row E-U0
   @loro-dev/flock-wasm    0.5.0   licence AGPL-3.0-only
   loro-repo               0.25.0  licence MIT
@@ -710,10 +732,9 @@ Issues raised against `leynos/lody-docs` on 2026-12-17:
 #23  what a read-only reader needs from the :meta store (raised 2026-12-18)
 ```
 
-Issue 9 was closed as completed on 2026-12-17, after the pinned
-`leynos/lody-docs` revision. `EP-M1` classifies claims from the pinned
-revision, so the update-bundle gap stays open there unless the owner moves the
-pin.
+Issues 9 and 7 were closed as completed on 2026-12-17 and 2026-12-18. The pin
+moves forward to take their answers in (D13). The planning agent has not read
+the new material; `EP-M1` classifies the claims from it.
 
 Planning method: the `codegraph-mcp`, `kani`, `rust-router`, `verus`, and
 `execplans` skills loaded without fallback. The codegraph server later failed
@@ -753,9 +774,8 @@ integration; rewording design Table 6; rewriting the template users' guide.
 
 The owner alone decides: approval of this plan; whether Murder's declared `ISC`
 licence stands, which is task 1.1.2; any history rewrite if upstream text is
-ever committed; marking the pull request ready; and whether to move the
-`leynos/lody-docs` pin to a revision that includes the answer to issue 9. The
-owner may also overrule D10 (no ADR).
+ever committed; and marking the pull request ready. The owner may also overrule
+D10 (no ADR).
 
 ## Revision note
 
@@ -777,3 +797,6 @@ owner may also overrule D10 (no ADR).
 - 2026-12-18: the owner chose to record the `:meta` store as an open gap
   (D11), with its own element and a blocked "session catalogue coverage"
   capability. Issue 23 was raised against `leynos/lody-docs`.
+- 2026-12-18: the owner chose to move the `leynos/lody-docs` pin forward
+  (D13). `EP-M1` now picks the pin, checks the Lody baseline is unchanged, and
+  updates the design, the roadmap link, and the fixture manifest example.
