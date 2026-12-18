@@ -5,7 +5,7 @@ This ExecPlan (execution plan) is a living document. The sections `Constraints`,
 `Outcomes & retrospective`, `Conformance basis`, and `Verification plan` must
 be kept up to date as work proceeds.
 
-Status: DRAFT (owner directions applied; awaiting owner approval)
+Status: APPROVED (owner directions applied; implementation begun 2026-12-18)
 
 Branch: `1-1-1-initial-reader-profile-and-evidence-ledger`
 
@@ -175,8 +175,16 @@ ledger, and the scope was cut before approval. The only earlier plan,
 - [x] (2026-12-17) Expert-panel design review applied.
 - [x] (2026-12-17) Owner directions applied: native-only, evidence rules, no
   check-only hashes, proportionate testing. Seven upstream gap issues filed.
-- [ ] Plan approved by the owner.
-- [ ] `EP-M1` recorded pins, evidence, claims, and profile narrative.
+- [x] (2026-12-18) Plan approved by the owner; implementation began.
+- [x] `EP-M1` recorded pins, evidence, claims, and profile narrative.
+  - 2026-12-18: H1 passed; ledger, profiles narrative, and pin updates drafted;
+    documentation gates (`make check-fmt`, `make markdownlint`, `make nixie`)
+    passed; independent claim review requested.
+  - 2026-12-18: independent claim review returned seven blocking findings and
+    several citation gaps; corrections applied to the ledger (see
+    `Surprises & discoveries`); the review's count of evidenced rows rose from
+    94 to 106. The three documentation gates passed again after the
+    corrections, and `EP-M1` was committed and pushed.
 - [ ] `EP-M2` ledger consistency checks.
 - [ ] `EP-M3` documentation closure and roadmap checkbox.
 
@@ -202,6 +210,36 @@ ledger, and the scope was cut before approval. The only earlier plan,
 - Observation: the session rewrites SSH remotes to HTTPS through injected
   `GIT_CONFIG_*` variables. Evidence: the first push named an HTTPS remote.
   Impact: pushes use an environment with those variables removed.
+- Observation (2026-12-18): `leynos/lody-docs` `main` is at
+  `66137e4c613eadd3f290dd5fea9829826f74a3e5` and issues 7 to 13 are closed. The
+  pinned documents now specify tuple-key encoding and ordering, the FLK2
+  snapshot format, the JSON update bundle, clock ranges and comparison, the
+  version summaries, stream framing and compression, and an observed local
+  write clock rule. Evidence: the files at that revision and H1. Impact: the
+  expected reader open gaps became known rules; the authoring rule is a known
+  rule with an assumption for other builds; `metadata-store` remains the only
+  open gap, blocking only session catalogue coverage.
+- Observation: the moved pin contradicts design §2.2's statement that those
+  rules are unresolved and §7.1's statement that the source does not supply a
+  local clock algorithm. Evidence: the pinned documents. Impact: both
+  statements were reworded to match the newer evidence.
+- Observation: H1 on 2026-12-18 found the commit at the pinned `lody-docs`
+  revision; registry metadata still reports `@loro-dev/flock-wasm` 0.5.0
+  `AGPL-3.0-only`, `loro-repo` 0.25.0 `MIT`, and `@loro-dev/streams-crdt` 0.20.0
+  `MIT`; `leynos/lody-docs` publishes no licence and Lody is `Apache-2.0`.
+- Observation (independent claim review, 2026-12-18): the pinned documents
+  correct three statements the first draft made. Neither strict loader throws
+  for an integer key part outside the signed 64-bit range; it opens and reads
+  as an empty result. `exportJson(from)` passes over a slot that is not two
+  finite numbers, and selects every winner when no counting slot remains.
+  `exportFile()` refuses a sort key over 512 bytes only on a store filled by
+  `put` or `importJson`; `exportFileV2` writes it. The review also found that
+  three exclusions lacked an evidence item, so items were added for design §11,
+  ADR-0002, replica boundary §5, and decisions D4 and D11. Impact: seven
+  blocking findings and several citation gaps were corrected in the ledger
+  before the `EP-M1` commit. Process note: the ledger is not fully
+  self-checking until `EP-M2`; the review itself is the only check on truth and
+  support.
 
 ## Decision log
 
@@ -296,8 +334,24 @@ ledger, and the scope was cut before approval. The only earlier plan,
 
 ## Outcomes & retrospective
 
-Not started. Complete at each milestone and before marking the plan `COMPLETE`,
-reconciling discoveries with the artefacts in `Conformance basis`.
+### `EP-M1` outcome
+
+- Delivered: `docs/contracts/evidence-ledger.json` with 2 profiles, 5 pins,
+  106 evidence items, 48 claims, and 13 capabilities; `docs/flock-profiles.md`;
+  the moved `leynos/lody-docs` pin in `docs/murder-design.md`,
+  `docs/roadmap.md`, and `docs/contracts/fixture-manifest.example.json`.
+- Evidence: H1 printed `66137e4c613eadd3f290dd5fea9829826f74a3e5` and the
+  package versions and licences; `jq empty` exited 0; the three documentation
+  gates passed; an independent reviewer checked every claim against the pinned
+  documents and the corrected ledger incorporates its findings.
+- Retrospective: the first draft of the ledger misstated three details that the
+  pinned documents decide, and three exclusions lacked an evidence item. A
+  review that reads the pinned text is therefore not optional; the checks in
+  `EP-M2` cannot catch a wrong statement. The ledger was regenerated from a
+  script that reads the `leynos/lody-docs` evidence table; the script is a
+  scratch aid and is not committed.
+
+`EP-M2` and `EP-M3` have not started.
 
 ## Context and orientation
 

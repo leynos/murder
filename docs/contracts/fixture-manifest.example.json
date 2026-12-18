@@ -3,7 +3,7 @@
   "profileId": "lody-flock-0.5.0-reader-candidate",
   "status": "planned",
   "provenance": {
-    "lodyDocsRevision": "fce1be8092f7db763598e986fc96288fe94302c8",
+    "lodyDocsRevision": "66137e4c613eadd3f290dd5fea9829826f74a3e5",
     "upstreamLodyRevision": "61bd9701a5ed6899a9f42787df682acfc3fd7d4b",
     "packages": [
       { "name": "@loro-dev/flock-wasm", "version": "0.5.0" },

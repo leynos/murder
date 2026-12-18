@@ -508,5 +508,5 @@ whether a checkpoint or collection policy is supportable. See
     last-writer-wins semantics.
     Otherwise collection remains unsupported.
 
-[flock-docs]: https://github.com/leynos/lody-docs/tree/fce1be8092f7db763598e986fc96288fe94302c8/docs/flock-protocol
+[flock-docs]: https://github.com/leynos/lody-docs/tree/66137e4c613eadd3f290dd5fea9829826f74a3e5/docs/flock-protocol
 [youxia-roadmap]: https://github.com/leynos/youxia/blob/284127edaf6b78e9db7a504dc4215c7ac5ef016f/docs/roadmap.md
