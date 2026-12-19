@@ -5,7 +5,7 @@ This ExecPlan (execution plan) is a living document. The sections `Constraints`,
 `Outcomes & retrospective`, `Conformance basis`, and `Verification plan` must
 be kept up to date as work proceeds.
 
-Status: COMPLETE (EP-M1 to EP-M3 delivered 2026-12-19)
+Status: BLOCKED (post-assessment repairs await owner direction, D15)
 
 Branch: `1-1-1-initial-reader-profile-and-evidence-ledger`
 
@@ -200,6 +200,17 @@ ledger, and the scope was cut before approval. The only earlier plan,
     `docs/repository-layout.md`, `docs/developers-guide.md`, and
     `docs/users-guide.md` are updated; roadmap task 1.1.1 is ticked; all nine
     gates passed and `EP-M3` was committed and pushed.
+- [ ] (2026-12-19 01:26Z) Post-assessment repairs; blocked on owner direction
+  (D15).
+  - ExecPlan completeness reply `7857775876` reported four in-scope defects:
+    merge claims unqualified for cross-key clock moves, version-summary
+    exceptions unrecorded, source basis labels collapsed, and section
+    references not checked. CodeRabbit's pre-merge summary `7814376123` marks
+    Testing (Overall) an error and Developer Documentation a warning.
+  - Repair needs additional test code (the candidate is at 449 of 450 net code
+    lines and 14 of 14 changed files), a wider basis vocabulary than the
+    approved abstract model allows, and a relaxation of D7's one seeded fault
+    per check. No repair is applied; see D15.
 
 ## Surprises & discoveries
 
@@ -374,6 +385,54 @@ ledger, and the scope was cut before approval. The only earlier plan,
   above the 14-file tolerance once `EP-M3` edits four documentation files;
   merging the model into the test root keeps both limits satisfied without
   changing the invariants. Date/Author: 2026-12-19, implementation agent.
+- D15. Decision (escalation): stop before post-assessment repairs and await
+  owner direction. Thresholds reached or constraints threatened:
+  - Code tolerance: the candidate stands at 449 of 450 net code lines.
+    Repairing the assessment findings needs seeded-fault cases and
+    heading-aware section resolution in `tests/evidence_ledger/checks.rs` and
+    `tests/evidence_ledger.rs`, which adds code lines. The changed-file count
+    is already at its limit of 14, so any repair must stay within the existing
+    files.
+  - Vocabulary constraint: the approved plan (Constraints, Abstract model,
+    `INV-evidence`) allows only `upstream-read`, `upstream-checked`,
+    `upstream-reported`, `registry-metadata`, and `murder-decision`. The
+    pinned evidence index distinguishes **Read**, **Checked**, **Reported**,
+    **Observed**, **Declared**, and **Documented**; the candidate collapsed
+    Observed into `upstream-checked` and Declared and Documented into
+    `upstream-read` for 72 of 106 rows. The assessment asks the basis to match
+    the cited row. Under the current `INV-evidence`, every known rule then
+    loses its `upstream-read` or `upstream-checked` evidence, because 23
+    known-rule claims cite only Observed, Declared, or Documented rows.
+    Recording the E-V11 version-summary exceptions also needs an Observed row.
+  - Pre-merge Testing (Overall) error: CodeRabbit asks for seeded faults and
+    precision checks for the section, pin-shape, unsupported-exclusion,
+    murder-policy basis, reported-only known-rule basis, duplicate identifier,
+    tracker, and empty-capability branches, plus a tighter assertion oracle.
+    That adds code lines beyond the remaining one-line code budget and moves
+    beyond D7's one seeded fault per check. The Developer Documentation
+    warning is a docs-only repair.
+  - Repairs that fit within the approved vocabulary and tolerances: qualify
+    `CL-MERGE-LWW` and `CL-MERGE-CONVERGENCE` against `E-CL11`, and address
+    the Developer Documentation warning. They are held with the rest of the
+    repair until direction arrives.
+  Options:
+  1. Extend the basis vocabulary with `upstream-observed`,
+     `upstream-declared`, and `upstream-documented`, widen `INV-evidence` to
+     accept them as direct evidence, and map the 72 affected rows faithfully.
+     Trade-offs: satisfies finding 3 without claiming this PR ran the probes;
+     amends the approved abstract model and invariant, and changes the
+     evidence basis used by 23 known-rule claims.
+  2. Keep the five basis values and add a separate source record for the pinned
+     label. Trade-offs: preserves the approved vocabulary but duplicates
+     information and leaves the basis mismatched.
+  3. Restore the collapsed mapping and explain it in the plan. Trade-offs:
+     does not satisfy finding 3.
+  4. Raise the code tolerance. Trade-offs: unblocks the repair, but weakens
+     the approved budget.
+  Recommended: option 1 plus a code tolerance of about 80 additional net code
+  lines (530 total) for the seeded faults and heading checks. Awaiting
+  direction; no repair is applied. Date/Author: 2026-12-19, implementation
+  agent, after CodeRabbit's ExecPlan assessment `7857775876`.
 
 ## Outcomes & retrospective
 
