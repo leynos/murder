@@ -185,7 +185,15 @@ ledger, and the scope was cut before approval. The only earlier plan,
     `Surprises & discoveries`); the review's count of evidenced rows rose from
     94 to 106. The three documentation gates passed again after the
     corrections, and `EP-M1` was committed and pushed.
-- [ ] `EP-M2` ledger consistency checks.
+- [x] `EP-M2` ledger consistency checks.
+  - 2026-12-18: development dependencies `serde` (`derive`), `serde_json`,
+    `rstest`, `googletest`, and `pretty_assertions` added at caret
+    requirements; baseline `make lint`, `make test`, and `make audit` passed
+    before the checks were written.
+  - 2026-12-19: red-first runs recorded 2 passed and 6 failed status cases and
+    0 passed and 6 failed seeded-fault cases; with the checks implemented the
+    `evidence_ledger` target passes all 15 tests. Targeted Clippy and the nine
+    milestone gates passed; committed and pushed.
 - [ ] `EP-M3` documentation closure and roadmap checkbox.
 
 ## Surprises & discoveries
@@ -240,6 +248,22 @@ ledger, and the scope was cut before approval. The only earlier plan,
   before the `EP-M1` commit. Process note: the ledger is not fully
   self-checking until `EP-M2`; the review itself is the only check on truth and
   support.
+- Observation (2026-12-19): the 400-line file limit and the 450-line code
+  tolerance pulled against three test files. `tests/evidence_ledger.rs` keeps
+  the typed model, `derive_status`, and the three tests; the invariant checks
+  live in `tests/evidence_ledger/checks.rs` (462 source lines together; 449 net
+  code lines after deleting `tests/stub.rs`). Merging the model into the test
+  root kept the non-`ExecPlan` changed-file count at 10 before `EP-M3`'s four
+  index edits, within the 14-file tolerance.
+- Observation (2026-12-19): `#[serde(deny_unknown_fields)]` requires the model
+  to carry every ledger field, but Clippy does not count `Debug` formatting as
+  reading a field, so `Profile`, `Pin`, `Evidence`, and `Claim` carry
+  item-scoped
+  `#[expect(dead_code, reason = "schema fields checked by deserialization")]`
+  attributes.
+- Observation (2026-12-19): Whitaker's `no_unwrap_or_else_panic` denied panic
+  helpers in test fixtures. The fault helpers return `Result<_, String>` and
+  propagate errors through `seeded_fault_is_reported`, rather than panicking.
 
 ## Decision log
 
@@ -331,6 +355,12 @@ ledger, and the scope was cut before approval. The only earlier plan,
   `main` at `9900d45a8a42e5322f38e87eccc40de2a395e975` also answers issue 7 and
   still describes the same Lody revision and package versions. Date/Author:
   2026-12-18, owner.
+- D14. Decision: keep the test target split as `tests/evidence_ledger.rs` plus
+  `tests/evidence_ledger/checks.rs`. Rationale: a single file would exceed the
+  400-line file limit, and three files would push the later changed-file count
+  above the 14-file tolerance once `EP-M3` edits four documentation files;
+  merging the model into the test root keeps both limits satisfied without
+  changing the invariants. Date/Author: 2026-12-19, implementation agent.
 
 ## Outcomes & retrospective
 
@@ -351,7 +381,21 @@ ledger, and the scope was cut before approval. The only earlier plan,
   script that reads the `leynos/lody-docs` evidence table; the script is a
   scratch aid and is not committed.
 
-`EP-M2` and `EP-M3` have not started.
+### `EP-M2` outcome
+
+- Delivered: `tests/evidence_ledger.rs` (typed model, `derive_status`,
+  committed-ledger test, status table, seeded-fault table) and
+  `tests/evidence_ledger/checks.rs` (six invariant checks); `tests/stub.rs`
+  deleted in the same commit; development dependencies `serde` (`derive`),
+  `serde_json`, `rstest`, `googletest`, and `pretty_assertions`.
+- Evidence: red-first status table 2 passed / 6 failed and seeded faults 0
+  passed / 6 failed; completed run 15 passed, 0 skipped; targeted Clippy with
+  `-D warnings`; nine milestone gates passed.
+- Retrospective: the committed ledger needed no correction; the first full
+  run reported no invariant problems. The checks cannot establish truth or
+  support; that remains a review obligation. Tolerance counters after `EP-M2`:
+  10 files, 449 code lines, 7 configuration lines, and 940 documentation lines.
+  `EP-M3` is next.
 
 ## Context and orientation
 
@@ -799,8 +843,8 @@ through Firecrawl.
 
 ## Interfaces and dependencies
 
-No public interface changes. `tests/evidence_ledger.rs` holds private
-test-support items only:
+No public interface changes. `tests/evidence_ledger.rs` and
+`tests/evidence_ledger/checks.rs` hold private test-support items only:
 
 ```rust
 /// Derives a capability's status from the classes of its required claims.
