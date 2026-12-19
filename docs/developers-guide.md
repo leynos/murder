@@ -182,9 +182,11 @@ target. Cargo fetches them during `make test`; the crate has no runtime
 dependency.
 
 The implementation of the checks lives in `tests/evidence_ledger/checks.rs`.
-The same target also checks the status rule and seeds faults for each check and
-each branch of the evidence and capability rules, showing that the
-corresponding check reports each fault with its exact diagnostic.
+The same target also checks the status rule, including an exhaustive loop over
+all 32 subsets of the five claim classes without adding a property-test
+dependency, and seeds faults for each check and each branch of the evidence and
+capability rules, showing that the corresponding check reports each fault with
+its exact diagnostic.
 
 ### Review checklist
 

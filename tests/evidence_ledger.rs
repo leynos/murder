@@ -6,7 +6,7 @@
 
 use std::collections::BTreeSet;
 
-use checks::problems;
+use checks::{apply_fault, problems};
 use googletest::prelude::{assert_that, eq};
 use pretty_assertions::assert_eq;
 use rstest::rstest;
@@ -41,7 +41,7 @@ struct Ledger {
     claims: Vec<Claim>,
     capabilities: Vec<Capability>,
 }
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 #[expect(dead_code, reason = "schema fields checked by deserialization")]
 struct Profile {
@@ -50,7 +50,7 @@ struct Profile {
     lifecycle: String,
     revision: u32,
 }
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Clone)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[expect(dead_code, reason = "schema fields checked by deserialization")]
 struct Pin {
@@ -167,6 +167,47 @@ fn status_is_the_worst_class(
     );
 }
 
+#[test]
+fn every_status_subset_is_derived() {
+    let classes = [KnownRule, Assumption, OpenGap, Unsupported, MurderPolicy];
+    for mask in 0u8..(1u8 << classes.len()) {
+        let subset: Vec<ClaimClass> = classes
+            .iter()
+            .enumerate()
+            .filter(|(bit, _)| mask & (1u8 << bit) != 0)
+            .map(|(_, class)| *class)
+            .collect();
+        let has = |class| subset.contains(&class);
+        let expected = if has(OpenGap) {
+            Some(CapabilityStatus::Blocked)
+        } else if has(Assumption) {
+            Some(CapabilityStatus::AssumptionDependent)
+        } else if has(KnownRule) || has(MurderPolicy) {
+            Some(CapabilityStatus::RulesRecorded)
+        } else {
+            None
+        };
+        assert_eq!(
+            derive_status(&subset),
+            expected,
+            "status for {subset:?} should be {expected:?}"
+        );
+    }
+}
+
+#[test]
+fn decision_item_outside_log_is_rejected() {
+    let doc = "## Decision log\n\n- D4. Inside.\n\n## Outcomes\n\n- D9. Outside.\n";
+    assert!(
+        checks::section_in(doc, "Decision log D4"),
+        "an item in the decision log should resolve"
+    );
+    assert!(
+        !checks::section_in(doc, "Decision log D9"),
+        "an item outside the decision log should not resolve"
+    );
+}
+
 #[derive(Clone, Copy)]
 enum Fault {
     DanglingEvidence,
@@ -184,6 +225,14 @@ enum Fault {
     DuplicateIdentifiers,
     GapWithoutTracker,
     CapabilityWithoutClaims,
+    BadRole,
+    Reporter(&'static str, Option<&'static str>),
+    UpstreamId(&'static str, Option<&'static str>),
+    ClaimProfiles(&'static str, &'static [&'static str]),
+    CapabilityUnknownProfile,
+    PinUnknownKind,
+    ElementProfile(&'static str, &'static str),
+    DuplicateProfilePin,
 }
 
 #[rstest]
@@ -205,6 +254,19 @@ enum Fault {
 #[case::duplicate_identifiers(Fault::DuplicateIdentifiers, &["duplicate evidence E-U1", "duplicate claim CL-MERGE-LWW", "duplicate capability reader-merge"])]
 #[case::gap_without_tracker(Fault::GapWithoutTracker, &["open-gap CL-META-READER-GAP: no tracker"])]
 #[case::capability_without_claims(Fault::CapabilityWithoutClaims, &["capability reader-typed-failure: no required claim"])]
+#[case::bad_role(Fault::BadRole, &["evidence E-U0: bad role no-such-role"])]
+#[case::stray_reporter_missing_upstream(Fault::Reporter("E-U0", None), &["evidence E-U0: stray reporter"])]
+#[case::stray_reporter_non_upstream(Fault::Reporter("M-1", Some("lody-docs")), &["evidence M-1: stray reporter"])]
+#[case::bad_reporter(Fault::Reporter("E-U0", Some("no-such-role")), &["evidence E-U0: bad reporter no-such-role"])]
+#[case::stray_upstream_id_missing(Fault::UpstreamId("E-U0", None), &["evidence E-U0: stray upstream id"])]
+#[case::stray_upstream_id_non_upstream(Fault::UpstreamId("M-1", Some("E-U0")), &["evidence M-1: stray upstream id"])]
+#[case::claim_without_profile(Fault::ClaimProfiles("CL-TUPLE-KEY", &[]), &["claim CL-TUPLE-KEY: no profile"])]
+#[case::claim_unknown_profile(Fault::ClaimProfiles("CL-TUPLE-KEY", &["no-such-profile"]), &["claim CL-TUPLE-KEY: unknown profile no-such-profile"])]
+#[case::capability_unknown_profile(Fault::CapabilityUnknownProfile, &["capability reader-merge: unknown profile"])]
+#[case::unknown_pin_kind(Fault::PinUnknownKind, &["pin lody: unknown kind archive"])]
+#[case::kind_cover_profile_scope(Fault::ElementProfile("delta", "lody-flock-0.5.0-authoring-unqualified"), &["reader profile: no claim for delta"])]
+#[case::status_profile_filter(Fault::ElementProfile("failure", "lody-flock-0.5.0-authoring-unqualified"), &["capability reader-typed-failure: no required claim"])]
+#[case::duplicate_profile_and_pin(Fault::DuplicateProfilePin, &["duplicate profile lody-flock-0.5.0-reader-candidate", "duplicate pin lody"])]
 fn seeded_fault_is_reported(
     #[case] fault: Fault,
     #[case] expected: &[&str],
@@ -218,49 +280,6 @@ fn seeded_fault_is_reported(
             eq(true),
             "expected {line:?} in {reported:?}"
         );
-    }
-    Ok(())
-}
-
-fn apply_fault(fault: Fault, l: &mut Ledger) -> Result<(), String> {
-    match fault {
-        Fault::DanglingEvidence => item_mut(&mut l.claims, "CL-TUPLE-KEY")?
-            .evidence
-            .push(String::from("E-NO-SUCH")),
-        Fault::MissingPin => l.pins.retain(|p| p.role != "loro-repo"),
-        Fault::KnownRuleWithoutEvidence => {
-            item_mut(&mut l.claims, "CL-TUPLE-KEY")?.evidence.clear();
-        }
-        Fault::ElementWithoutClaims => l.claims.retain(|c| c.element != "version-summary"),
-        Fault::GapWithoutCapability => clear_capability(l, "reader-session-catalogue-coverage")?,
-        Fault::WrongStatus => {
-            item_mut(&mut l.capabilities, "reader-merge")?.status = CapabilityStatus::RulesRecorded;
-        }
-        Fault::BadSection(id, value) => *section_mut(l, id)? = String::from(value),
-        Fault::GitRevision(c, n) => {
-            item_mut(&mut l.pins, "lody")?.revision = Some(c.to_string().repeat(n));
-        }
-        Fault::BlankPackageVersion => item_mut(&mut l.pins, "flock")?.version = Some(String::new()),
-        Fault::UnsupportedRequiredElement => {
-            l.claims.iter_mut().for_each(|c| c.class = Unsupported);
-        }
-        Fault::MurderPolicyWithoutDecision => {
-            item_mut(&mut l.claims, "CL-MERGE-POLICY-CONFLICT")?.evidence =
-                vec![String::from("E-U1")];
-        }
-        Fault::KnownRuleReportedOnly => {
-            item_mut(&mut l.evidence, "E-CL10")?.basis = String::from("upstream-reported");
-        }
-        Fault::DuplicateIdentifiers => {
-            let evidence = item_mut(&mut l.evidence, "E-U1")?.clone();
-            l.evidence.push(evidence);
-            let claim = item_mut(&mut l.claims, "CL-MERGE-LWW")?.clone();
-            l.claims.push(claim);
-            let capability = item_mut(&mut l.capabilities, "reader-merge")?.clone();
-            l.capabilities.push(capability);
-        }
-        Fault::GapWithoutTracker => item_mut(&mut l.claims, "CL-META-READER-GAP")?.tracker = None,
-        Fault::CapabilityWithoutClaims => clear_capability(l, "reader-typed-failure")?,
     }
     Ok(())
 }

@@ -1,8 +1,22 @@
-//! Invariant checks over the typed Flock evidence ledger.
+//! Invariant checks and seeded faults over the typed Flock evidence ledger.
 
 use std::collections::BTreeSet;
 
-use super::{Capability, Claim, ClaimClass, Evidence, Ledger, Pin, Subject, derive_status};
+use super::{
+    Capability,
+    CapabilityStatus,
+    Claim,
+    ClaimClass,
+    Evidence,
+    Fault,
+    Ledger,
+    Pin,
+    Subject,
+    clear_capability,
+    derive_status,
+    item_mut,
+    section_mut,
+};
 
 type Ids<'a> = BTreeSet<&'a str>;
 
@@ -94,7 +108,6 @@ fn item_refs(e: &Evidence, roles: &Ids) -> Vec<String> {
 }
 
 fn section_exists(path: &str, section: &str) -> bool {
-    let wanted = section.trim();
     let text = match path {
         "docs/murder-design.md" => include_str!("../../docs/murder-design.md"),
         "docs/adrs/adr-0001-native-flock-implementation.md" => {
@@ -111,20 +124,37 @@ fn section_exists(path: &str, section: &str) -> bool {
         }
         _ => return false,
     };
-    let is_heading = |title: &str| {
-        !title.is_empty()
-            && text.lines().any(|raw| {
-                let trimmed = raw.trim();
-                trimmed.starts_with('#') && trimmed.trim_start_matches('#').trim() == title
-            })
-    };
+    section_in(text, section)
+}
+
+/// Returns whether a section reference resolves in the supplied document.
+pub(super) fn section_in(text: &str, section: &str) -> bool {
+    let wanted = section.trim();
     wanted.strip_prefix("Decision log ").map_or_else(
-        || is_heading(wanted.trim_start_matches('§').trim()),
-        |id| {
-            let item = format!("- {id}.");
-            is_heading("Decision log") && text.lines().any(|raw| raw.trim().starts_with(&item))
-        },
+        || is_heading(text, wanted.trim_start_matches('§').trim()),
+        |id| decision_item_in_log(text, &format!("- {id}.")),
     )
+}
+
+fn is_heading(text: &str, title: &str) -> bool {
+    !title.is_empty()
+        && text.lines().any(|raw| {
+            let trimmed = raw.trim();
+            trimmed.starts_with('#') && trimmed.trim_start_matches('#').trim() == title
+        })
+}
+
+fn decision_item_in_log(text: &str, item: &str) -> bool {
+    let mut in_log = false;
+    for raw in text.lines() {
+        let trimmed = raw.trim();
+        if trimmed.starts_with('#') {
+            in_log = trimmed.trim_start_matches('#').trim() == "Decision log";
+        } else if in_log && trimmed.starts_with(item) {
+            return true;
+        }
+    }
+    false
 }
 
 fn claim_refs(c: &Claim, profiles: &Ids, facts: &Ids) -> Vec<String> {
@@ -258,4 +288,92 @@ fn status_of(l: &Ledger, cap: &Capability) -> Option<String> {
         Some(d) if d != cap.status => Some(format!("capability {}: wrong status", cap.id)),
         Some(_) => None,
     }
+}
+
+/// Applies a seeded fault to the parsed ledger.
+pub(super) fn apply_fault(fault: Fault, l: &mut Ledger) -> Result<(), String> {
+    match fault {
+        Fault::DanglingEvidence => item_mut(&mut l.claims, "CL-TUPLE-KEY")?
+            .evidence
+            .push(String::from("E-NO-SUCH")),
+        Fault::MissingPin => l.pins.retain(|p| p.role != "loro-repo"),
+        Fault::KnownRuleWithoutEvidence => {
+            item_mut(&mut l.claims, "CL-TUPLE-KEY")?.evidence.clear();
+        }
+        Fault::ElementWithoutClaims => l.claims.retain(|c| c.element != "version-summary"),
+        Fault::GapWithoutCapability => clear_capability(l, "reader-session-catalogue-coverage")?,
+        Fault::WrongStatus => {
+            item_mut(&mut l.capabilities, "reader-merge")?.status = CapabilityStatus::RulesRecorded;
+        }
+        Fault::BadSection(id, value) => *section_mut(l, id)? = String::from(value),
+        Fault::GitRevision(c, n) => {
+            item_mut(&mut l.pins, "lody")?.revision = Some(c.to_string().repeat(n));
+        }
+        Fault::BlankPackageVersion => item_mut(&mut l.pins, "flock")?.version = Some(String::new()),
+        Fault::UnsupportedRequiredElement => {
+            l.claims
+                .iter_mut()
+                .for_each(|c| c.class = ClaimClass::Unsupported);
+        }
+        Fault::MurderPolicyWithoutDecision => {
+            item_mut(&mut l.claims, "CL-MERGE-POLICY-CONFLICT")?.evidence =
+                vec![String::from("E-U1")];
+        }
+        Fault::KnownRuleReportedOnly => {
+            item_mut(&mut l.evidence, "E-CL10")?.basis = String::from("upstream-reported");
+        }
+        Fault::DuplicateIdentifiers => duplicate_identifiers(l)?,
+        Fault::GapWithoutTracker => item_mut(&mut l.claims, "CL-META-READER-GAP")?.tracker = None,
+        Fault::CapabilityWithoutClaims => clear_capability(l, "reader-typed-failure")?,
+        Fault::BadRole => {
+            item_mut(&mut l.evidence, "E-U0")?.subject =
+                Subject::Role(String::from("no-such-role"));
+        }
+        Fault::Reporter(id, value) => {
+            item_mut(&mut l.evidence, id)?.reporter = value.map(String::from);
+        }
+        Fault::UpstreamId(id, value) => {
+            item_mut(&mut l.evidence, id)?.upstream_id = value.map(String::from);
+        }
+        Fault::ClaimProfiles(id, profiles) => {
+            item_mut(&mut l.claims, id)?.profiles =
+                profiles.iter().map(|p| String::from(*p)).collect();
+        }
+        Fault::CapabilityUnknownProfile => {
+            item_mut(&mut l.capabilities, "reader-merge")?.profile =
+                String::from("no-such-profile");
+        }
+        Fault::PinUnknownKind => {
+            item_mut(&mut l.pins, "lody")?.kind = String::from("archive");
+        }
+        Fault::ElementProfile(element, profile) => {
+            for claim in l.claims.iter_mut().filter(|c| c.element == element) {
+                claim.profiles = vec![String::from(profile)];
+            }
+        }
+        Fault::DuplicateProfilePin => duplicate_profile_and_pin(l)?,
+    }
+    Ok(())
+}
+
+fn duplicate_identifiers(l: &mut Ledger) -> Result<(), String> {
+    let evidence = item_mut(&mut l.evidence, "E-U1")?.clone();
+    l.evidence.push(evidence);
+    let claim = item_mut(&mut l.claims, "CL-MERGE-LWW")?.clone();
+    l.claims.push(claim);
+    let capability = item_mut(&mut l.capabilities, "reader-merge")?.clone();
+    l.capabilities.push(capability);
+    Ok(())
+}
+
+fn duplicate_profile_and_pin(l: &mut Ledger) -> Result<(), String> {
+    let profile = l
+        .profiles
+        .first()
+        .cloned()
+        .ok_or("ledger should contain a profile")?;
+    l.profiles.push(profile);
+    let pin = item_mut(&mut l.pins, "lody")?.clone();
+    l.pins.push(pin);
+    Ok(())
 }
