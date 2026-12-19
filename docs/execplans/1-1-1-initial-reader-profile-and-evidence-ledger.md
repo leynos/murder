@@ -234,7 +234,9 @@ ledger, and the scope was cut before approval. The only earlier plan,
     and pin identifiers), and Testing (Property / Proof) a warning for
     incomplete coverage of the 32 subsets of the five claim classes.
   - The delta-claim correction (finding 1) is applied in this checkpoint
-    (documentation and ledger only, with E-J10, E-J11, and E-J28 added). The
+    (documentation and ledger only, with E-J10, E-J11, and E-J28 added). An
+    independent reviewer returned PASS on support, basis, and class for the
+    corrected claim; its two wording nits are applied in this checkpoint. The
     decision-log scoping and new tests add code beyond the one remaining net
     code line (549 of 550) and amend D7; those repairs are held for owner
     direction under D17.
