@@ -69,6 +69,8 @@
     {"id": "E-J7", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j7", "upstreamId": "E-J7", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
     {"id": "E-J8", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j8", "upstreamId": "E-J8", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
     {"id": "E-J9", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j9", "upstreamId": "E-J9", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J10", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j10", "upstreamId": "E-J10", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J11", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j11", "upstreamId": "E-J11", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
     {"id": "E-J12", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j12", "upstreamId": "E-J12", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
     {"id": "E-J13", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j13", "upstreamId": "E-J13", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
     {"id": "E-J15", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j15", "upstreamId": "E-J15", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
@@ -83,6 +85,7 @@
     {"id": "E-J24", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j24", "upstreamId": "E-J24", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
     {"id": "E-J25", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j25", "upstreamId": "E-J25", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
     {"id": "E-J27", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j27", "upstreamId": "E-J27", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J28", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j28", "upstreamId": "E-J28", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
     {"id": "E-J30", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j30", "upstreamId": "E-J30", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
     {"id": "E-J31", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j31", "upstreamId": "E-J31", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
     {"id": "E-J32", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j32", "upstreamId": "E-J32", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
@@ -597,11 +600,14 @@
         "lody-flock-0.5.0-authoring-unqualified"
       ],
       "class": "known-rule",
-      "statement": "The Streams adapter supplies updates by exportJson(fromVersion); exportJson(from) selects each current winner whose (physicalTime, logicalCounter) is strictly greater than its own peer's baseline slot, treating a peer with no usable slot as (0, 0) when the baseline has at least one usable slot, selecting every winner when the baseline has no usable slot at all, and selecting tombstones like values.",
+      "statement": "The Streams adapter supplies updates by exportJson(fromVersion). exportJson(from) matches baseline slots by exact peer identifier (a slot named `a` or `b` is not the slot for peer `a,b`), ignores extra slot members, and selects each current winner, tombstones included, whose (physicalTime, logicalCounter) pair is strictly greater than its own peer's usable slot; a peer with no usable slot behaves as (0, 0) when the baseline has at least one usable slot, and a null or undefined baseline, or one with no usable slot at all, selects every winner. A slot is unusable when either member is missing, null, undefined, a string, a non-finite number (NaN, Infinity, or -Infinity), or a boolean. Fractional times and counters are truncated toward zero (`100.9, 0` behaves as `100, 0`); a negative counter behaves as 0; a time of -1 or less selects every entry of that peer regardless of its counter; a time or counter of 9007199254740991 is accepted and selects nothing of that peer; a time of 2^53, -2^53, or 10^30, or a counter of 2^53, makes exportJson throw. A pruning time of 100 keeps the tombstone at 100,7,A; a pruning time of 101 drops it and nothing else; a peerId option keeps only entries whose clock names that peer and combines with from.",
       "evidence": [
         "E-U14",
         "E-J9",
+        "E-J10",
+        "E-J11",
         "E-J27",
+        "E-J28",
         "E-J33"
       ]
     },

@@ -233,10 +233,11 @@ ledger, and the scope was cut before approval. The only earlier plan,
     `kind_cover`, the profile filter in `status_of`, and duplicate profile
     and pin identifiers), and Testing (Property / Proof) a warning for
     incomplete coverage of the 32 subsets of the five claim classes.
-  - The delta-claim correction is documentation and ledger only and fits the
-    documentation tolerance. The check scoping and new tests add code beyond
-    the one remaining net code line (549 of 550) and amend D7; repairs are
-    held for owner direction under D17.
+  - The delta-claim correction (finding 1) is applied in this checkpoint
+    (documentation and ledger only, with E-J10, E-J11, and E-J28 added). The
+    decision-log scoping and new tests add code beyond the one remaining net
+    code line (549 of 550) and amend D7; those repairs are held for owner
+    direction under D17.
 
 ## Surprises & discoveries
 
@@ -516,9 +517,10 @@ ledger, and the scope was cut before approval. The only earlier plan,
      for a five-class finite domain.
   Recommended: option 1 plus the documentation-only delta-claim correction,
   which also needs the review checklist for the corrected claim. Awaiting
-  direction; no repair is applied. Date/Author: 2026-12-19, implementation
-  agent, after CodeRabbit reassessment `7860336146` and refreshed pre-merge
-  summary `7814376123`.
+  direction for the code repairs; the documentation-only delta-claim correction
+  is applied separately. Date/Author: 2026-12-19, implementation agent, after
+  CodeRabbit reassessment `7860336146` and refreshed pre-merge summary
+  `7814376123`.
 
 ## Outcomes & retrospective
 
