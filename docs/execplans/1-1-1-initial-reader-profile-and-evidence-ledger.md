@@ -5,7 +5,7 @@ This ExecPlan (execution plan) is a living document. The sections `Constraints`,
 `Outcomes & retrospective`, `Conformance basis`, and `Verification plan` must
 be kept up to date as work proceeds.
 
-Status: COMPLETE (EP-M1 to EP-M3 and D16 repairs delivered 2026-12-19)
+Status: BLOCKED (second post-assessment repairs await owner direction, D17)
 
 Branch: `1-1-1-initial-reader-profile-and-evidence-ledger`
 
@@ -217,6 +217,26 @@ ledger, and the scope was cut before approval. The only earlier plan,
     check resolves headings and decision-log items; the test target covers
     eighteen seeded faults with an exact-message oracle; and the developers'
     guide documents the dev-only dependencies.
+- [ ] (2026-12-19) Second post-assessment repairs (D17); blocked on owner
+  direction.
+  - ExecPlan completeness reply `7860336146` at head `1306092` reports two
+    remaining defects: `CL-DELTA-SOURCE` omits the baseline-slot conversion
+    and failure rules observed in E-J33 (fraction truncation, negative
+    counters and times, unusable slots, maximum-safe-integer acceptance, and
+    the `2^53` throw), and `section_exists` accepts a decision item anywhere
+    in the file when the `Decision log` heading exists.
+  - CodeRabbit's refreshed pre-merge summary `7814376123` (updated
+    2026-12-19T03:47:40Z) marks Testing (Overall) an error for twelve
+    unexercised rules (bad role, stray reporter, stray upstream id, bad
+    reporter, claim with no profile, claim with an unknown profile, capability
+    with an unknown profile, unknown pin kind, profile scoping in
+    `kind_cover`, the profile filter in `status_of`, and duplicate profile
+    and pin identifiers), and Testing (Property / Proof) a warning for
+    incomplete coverage of the 32 subsets of the five claim classes.
+  - The delta-claim correction is documentation and ledger only and fits the
+    documentation tolerance. The check scoping and new tests add code beyond
+    the one remaining net code line (549 of 550) and amend D7; repairs are
+    held for owner direction under D17.
 
 ## Surprises & discoveries
 
@@ -452,6 +472,53 @@ ledger, and the scope was cut before approval. The only earlier plan,
   faults. D15 is resolved; the post-assessment repairs proceed within the
   existing 14-file limit. Date/Author: 2026-12-19, owner approval recorded by
   the implementation agent.
+- D17. Decision (escalation): stop before the second post-assessment repairs
+  and await owner direction. Thresholds reached or constraints threatened:
+  - Code tolerance: the candidate stands at 549 of 550 permitted net code
+    lines, with 14 of 14 changed files. Restricting the decision-log item
+    search to its section adds a helper and a test; the refreshed pre-merge
+    Testing (Overall) error asks for exact-message seeded faults for each
+    unexercised rule (bad role, stray reporter, stray upstream id, bad
+    reporter, claim without a profile or with an unknown profile, capability
+    with an unknown profile, unknown pin kind, `kind_cover` profile scoping,
+    `status_of` profile filter, and duplicate profile and pin identifiers),
+    keeping the existing 18 cases. The refreshed Testing (Property / Proof)
+    warning asks for an exhaustive check of all 32 subsets of the five claim
+    classes and correction of the ExecPlan sentence that says a short table
+    shows the status rule in full.
+  - Decision D7: it records a short status table, one seeded fault per check,
+    and no property test. The requested exhaustive 32-subset check uses no
+    new dependency and is not a generated property test, but it and the
+    additional seeded faults go beyond D7's wording. The owner decision is
+    needed to amend D7 and widen the testing decision.
+  - Documentation-only repair: qualify `CL-DELTA-SOURCE` with the conversion
+    and failure rules in the pinned evidence (fraction truncation, negative
+    counter zeroing, negative times selecting the peer's entries, unusable
+    slots, `9007199254740991` accepted, and a `2^53`, `-2^53`, or `10^30`
+    time or `2^53` counter throwing), citing pinned rows such as E-J10,
+    E-J11, E-J28, and E-J33 as needed; this fits the documentation tolerance
+    and can be applied without code changes.
+  Options:
+  1. Raise the code tolerance from 550 to about 700 net code lines, keep the
+     14-file limit, and amend D7 to authorize exact-message seeded faults for
+     every remaining check branch and the exhaustive 32-subset status check
+     without a new dependency. Trade-offs: unblocks all findings and the
+     pre-merge error and warning; the candidate is estimated at about 670 net
+     code lines, all additions stay in the two existing test files, and the
+     plan sentence is corrected.
+  2. Authorize only the documentation-only delta-claim correction and keep
+     the code tolerance at 550. Trade-offs: leaves the decision-log scoping
+     defect and both pre-merge test rows unresolved, so the PR remains
+     blocked.
+  3. Add `proptest` for the status rule (the pre-merge check's option 2)
+     instead of the exhaustive loop. Trade-offs: adds a development
+     dependency beyond the approved ones and needs a new configuration line,
+     for a five-class finite domain.
+  Recommended: option 1 plus the documentation-only delta-claim correction,
+  which also needs the review checklist for the corrected claim. Awaiting
+  direction; no repair is applied. Date/Author: 2026-12-19, implementation
+  agent, after CodeRabbit reassessment `7860336146` and refreshed pre-merge
+  summary `7814376123`.
 
 ## Outcomes & retrospective
 
