@@ -62,11 +62,35 @@ Success means three independently reviewable outcomes:
 ### 2.1. Pinned baseline
 
 The protocol baseline is `leynos/lody-docs` at
-`fce1be8092f7db763598e986fc96288fe94302c8`. It records an inspection of
+`66137e4c613eadd3f290dd5fea9829826f74a3e5`. It records an inspection of
 `LodyAI/Lody` at `61bd9701a5ed6899a9f42787df682acfc3fd7d4b` and the published
 packages `@loro-dev/flock-wasm` 0.5.0, `loro-repo` 0.25.0, and
-`@loro-dev/streams-crdt` 0.20.0. Its findings come from source/package reading
-and finite models; they do not verify a running service.[^1][^7]
+`@loro-dev/streams-crdt` 0.20.0. The Streams adapter is the Flock adapter module
+`dist/flock.js` in `@loro-dev/streams-crdt` 0.20.0. Its findings come from
+source/package reading and finite models; they do not verify a running
+service.[^1][^7]
+
+The [evidence ledger](contracts/evidence-ledger.json) records the pins,
+evidence items, classified claims, and capabilities of the
+[Flock compatibility profiles](flock-profiles.md).
+
+#### Claim classes and lifecycle
+
+Each claim has one of five classes: `known-rule` (a rule stated by upstream
+material that was read, declared, documented, or observed directly),
+`assumption` (a condition not established by the cited evidence), `open-gap` (a
+required element upstream does not yet answer), `unsupported` (an explicit
+exclusion), or `murder-policy` (a Murder decision). A capability's required
+claims are the claims of its listed elements that apply to its profile and are
+not `unsupported`. Its status is `blocked` if any required claim is an
+`open-gap`, `assumption-dependent` if none is and any is an `assumption`, and
+`rules-recorded` otherwise; no status means "supported".
+
+Each profile carries a lifecycle, `candidate` or `frozen`, and a revision
+number. While a profile is a candidate, claims may be reclassified as evidence
+arrives, raising the revision. Pins never change under an existing profile
+identifier. Once a profile is frozen, any rule change requires a new profile
+identifier.
 
 The consumer alignment uses Youxia PR 12 at
 `284127edaf6b78e9db7a504dc4215c7ac5ef016f` and Magitek PR 14 at
@@ -87,13 +111,15 @@ _Table 1: Compatibility claims and their required evidence._
 
 ### 2.2. Resolve gaps before claiming support
 
-The source evidence leaves exact tuple encoding/order, binary snapshot grammar,
-JSON bundle edge cases, number and clock ranges, peer comparison details, and
-local clock allocation unresolved.[^2][^3][^7] Recover and document these from
-available source and executable reference behaviour. Record licence and
-redistribution rights for implementation material and fixtures. Do not assume
-that a reusable native implementation exists or that a familiar hybrid-clock
-algorithm matches Flock.
+The pinned documents specify exact tuple encoding/order, binary snapshot
+grammar, JSON bundle edge cases, number and clock ranges, peer comparison
+details, and the local clock rule observed for `@loro-dev/flock-wasm` 0.5.0;
+the evidence ledger records these as classified claims with their evidence and
+keeps the remaining gaps visible.[^2][^3][^7] Recover and document any rule
+that remains unestablished from available source and executable reference
+behaviour. Record licence and redistribution rights for implementation material
+and fixtures. Do not assume that a reusable native implementation exists or
+that a familiar hybrid-clock algorithm matches Flock.
 
 An unsupported format is an explicit error or an explicitly excluded profile
 case. A partial decoder must not become an apparent empty catalogue. If a
@@ -190,12 +216,18 @@ The initial defensive policy rejects or quarantines differing values or
 tombstones for that same key and clock; it does not invent a tie-breaker.
 Record this policy and any divergence from reference behaviour in the profile.
 Do not infer an unverified global prohibition on different keys sharing a
-clock. The convergence claim covers admitted, unambiguous entries only.[^2]
+clock. A profile may record the package's observed repair for one clock on two
+keys as a known rule about malformed histories, while noting that which key
+keeps the clock in one bundle and whether repeated merging settles were not
+established. The convergence claim covers admitted, unambiguous entries
+only.[^2]
 
 Expose `version()` and `inclusiveVersion()` with the upstream distinction: the
 former summarizes visible entries by peer; the latter also accounts for
 overwritten peers. Preserve whatever metadata the qualified profile needs.
-Neither summary proves that every lower-clock entry exists locally.[^2][^3]
+Neither summary proves that every lower-clock entry exists locally. Record
+observed package limits on the summaries, and any compatible-reader behaviour
+the evidence leaves unresolved as an assumption rather than a rule.[^2][^3]
 
 ### 4.2. Import, query, and change semantics
 
@@ -319,10 +351,11 @@ atomic replacement, migration/rebuild policy, and recovery qualification.
 ### 7.1. Durable prepared mutations
 
 Authoring follows reader qualification, not completion of Youxia or Magitek.
-First establish the exact local clock rule, including explicit timestamps,
-backward time, future-clock imports, same-millisecond edits, restart, and
-overflow. The source's assumption that local writes outrank superseded entries
-does not supply that algorithm.[^2]
+The pinned data model records a local clock rule observed on
+`@loro-dev/flock-wasm` 0.5.0, covering explicit timestamps, backward time,
+future-clock imports, same-millisecond edits, and overflow; the evidence ledger
+keeps it as an authoring-profile rule with an assumption that other builds and
+Lody's own write path follow it, and it still requires native qualification.[^2]
 
 The later writer prepares exact entries, encoded bytes, next clock state, base
 revision, and a stable operation identity without changing visible state. The
@@ -545,22 +578,22 @@ must update its contract and qualification cases in the same review.
 ## References
 
 All repository sources below were read at the stated revisions on
-20 November 2026. Links pin evidence; consumer PRs remain proposals.
+18 December 2026. Links pin evidence; consumer PRs remain proposals.
 
 [^1]: `leynos/lody-docs`,
-      [Flock protocol overview and inspected versions](https://github.com/leynos/lody-docs/blob/fce1be8092f7db763598e986fc96288fe94302c8/docs/flock-protocol/README.md),
-      at `fce1be8`.
+      [Flock protocol overview and inspected versions](https://github.com/leynos/lody-docs/blob/66137e4c613eadd3f290dd5fea9829826f74a3e5/docs/flock-protocol/README.md),
+      at `66137e4`.
 [^2]: `leynos/lody-docs`,
-      [Flock data model](https://github.com/leynos/lody-docs/blob/fce1be8092f7db763598e986fc96288fe94302c8/docs/flock-protocol/data-model.md),
+      [Flock data model](https://github.com/leynos/lody-docs/blob/66137e4c613eadd3f290dd5fea9829826f74a3e5/docs/flock-protocol/data-model.md),
       including clock assumptions, versions, row validation, and ownership.
 [^3]: `leynos/lody-docs`,
-      [Flock replication](https://github.com/leynos/lody-docs/blob/fce1be8092f7db763598e986fc96288fe94302c8/docs/flock-protocol/replication.md),
+      [Flock replication](https://github.com/leynos/lody-docs/blob/66137e4c613eadd3f290dd5fea9829826f74a3e5/docs/flock-protocol/replication.md),
       including payload formats, initial join, durability, and version-vector
       holes.
 [^4]: `leynos/lody-docs`,
-      [Document catalogue](https://github.com/leynos/lody-docs/blob/fce1be8092f7db763598e986fc96288fe94302c8/docs/loro-documents/catalogue.md)
+      [Document catalogue](https://github.com/leynos/lody-docs/blob/66137e4c613eadd3f290dd5fea9829826f74a3e5/docs/loro-documents/catalogue.md)
       and
-      [Loro documentation scope](https://github.com/leynos/lody-docs/blob/fce1be8092f7db763598e986fc96288fe94302c8/docs/loro-documents/README.md).
+      [Loro documentation scope](https://github.com/leynos/lody-docs/blob/66137e4c613eadd3f290dd5fea9829826f74a3e5/docs/loro-documents/README.md).
 [^5]: Proposed
       [Youxia PR 12](https://github.com/leynos/youxia/pull/12), [design](https://github.com/leynos/youxia/blob/284127edaf6b78e9db7a504dc4215c7ac5ef016f/docs/youxia-design.md)
       and
@@ -570,17 +603,17 @@ All repository sources below were read at the stated revisions on
       [Magitek PR 14](https://github.com/leynos/magitek/pull/14), [ADR 0002: Application-owned ACP host ports](https://github.com/leynos/magitek/blob/21ba7adb81e022f2700cd5a8ab17b2147aa5936b/docs/adrs/adr-0002-support-application-owned-acp-host-ports.md),
       at `21ba7adb81e022f2700cd5a8ab17b2147aa5936b`.
 [^7]: `leynos/lody-docs`,
-      [Observations and limits](https://github.com/leynos/lody-docs/blob/fce1be8092f7db763598e986fc96288fe94302c8/docs/flock-protocol/observations.md)
+      [Observations and limits](https://github.com/leynos/lody-docs/blob/66137e4c613eadd3f290dd5fea9829826f74a3e5/docs/flock-protocol/observations.md)
       and
-      [Evidence index](https://github.com/leynos/lody-docs/blob/fce1be8092f7db763598e986fc96288fe94302c8/docs/flock-protocol/evidence.md).
+      [Evidence index](https://github.com/leynos/lody-docs/blob/66137e4c613eadd3f290dd5fea9829826f74a3e5/docs/flock-protocol/evidence.md).
 [^8]: `leynos/lody-docs`,
-      [Sync coordinator](https://github.com/leynos/lody-docs/blob/fce1be8092f7db763598e986fc96288fe94302c8/docs/flock-protocol/sync-coordinator.md),
+      [Sync coordinator](https://github.com/leynos/lody-docs/blob/66137e4c613eadd3f290dd5fea9829826f74a3e5/docs/flock-protocol/sync-coordinator.md),
       including dirty generations and retry outcomes.
 [^9]: `leynos/lody-docs`,
-      [Durable commands](https://github.com/leynos/lody-docs/blob/fce1be8092f7db763598e986fc96288fe94302c8/docs/flock-protocol/durable-commands.md),
+      [Durable commands](https://github.com/leynos/lody-docs/blob/66137e4c613eadd3f290dd5fea9829826f74a3e5/docs/flock-protocol/durable-commands.md),
       including permanent provider cancellation and row-based authority.
 [^10]: `leynos/lody-docs`,
-       [Formal model](https://github.com/leynos/lody-docs/blob/fce1be8092f7db763598e986fc96288fe94302c8/docs/flock-protocol/formal-model.md),
+       [Formal model](https://github.com/leynos/lody-docs/blob/66137e4c613eadd3f290dd5fea9829826f74a3e5/docs/flock-protocol/formal-model.md),
        including assumptions A1–A10, fairness, and ablations.
 [^11]: `leynos/df12-documentation-skills` at
        `9fa3a86996d6e904413afb7a34475de0c280bbb3`,

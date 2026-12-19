@@ -12,6 +12,8 @@ claim a working codec or deployed compatibility.
 | [Replica and host boundary](contracts/replica-boundary.md)              | Proposed semantic contract for the initial reader, recoverable observer, and later writer                      |
 | [Fixture manifest schema](contracts/fixture-manifest.schema.json)       | Structure for pinned corpus provenance and hashed artefact records                                             |
 | [Planned manifest example](contracts/fixture-manifest.example.json)     | Baseline pins with no fixture bytes or claimed results                                                         |
+| [Flock compatibility profiles](flock-profiles.md)                       | Candidate reader and authoring profiles, claim classes, statuses, lifecycle, and published licence facts       |
+| [Evidence ledger](contracts/evidence-ledger.json)                       | Normative pins, evidence items, classified claims, and capabilities for both profiles                          |
 | [Documentation execution plan](execplans/define-native-flock-design.md) | Scope, evidence revisions, review decisions, and checks for this documentation change                          |
 
 _Table 1: Murder design and delivery documents._
