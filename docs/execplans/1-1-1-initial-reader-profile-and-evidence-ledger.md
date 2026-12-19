@@ -5,7 +5,7 @@ This ExecPlan (execution plan) is a living document. The sections `Constraints`,
 `Outcomes & retrospective`, `Conformance basis`, and `Verification plan` must
 be kept up to date as work proceeds.
 
-Status: APPROVED (owner directions applied; implementation begun 2026-12-18)
+Status: COMPLETE (EP-M1 to EP-M3 delivered 2026-12-19)
 
 Branch: `1-1-1-initial-reader-profile-and-evidence-ledger`
 
@@ -194,7 +194,12 @@ ledger, and the scope was cut before approval. The only earlier plan,
     0 passed and 6 failed seeded-fault cases; with the checks implemented the
     `evidence_ledger` target passes all 15 tests. Targeted Clippy and the nine
     milestone gates passed; committed and pushed.
-- [ ] `EP-M3` documentation closure and roadmap checkbox.
+- [x] `EP-M3` documentation closure and roadmap checkbox.
+  - 2026-12-19: design §2.1 names the Streams adapter and links the ledger and
+    profiles, with the claim classes and lifecycle rule; `docs/contents.md`,
+    `docs/repository-layout.md`, `docs/developers-guide.md`, and
+    `docs/users-guide.md` are updated; roadmap task 1.1.1 is ticked; all nine
+    gates passed and `EP-M3` was committed and pushed.
 
 ## Surprises & discoveries
 
@@ -264,6 +269,14 @@ ledger, and the scope was cut before approval. The only earlier plan,
 - Observation (2026-12-19): Whitaker's `no_unwrap_or_else_panic` denied panic
   helpers in test fixtures. The fault helpers return `Result<_, String>` and
   propagate errors through `seeded_fault_is_reported`, rather than panicking.
+- Observation (2026-12-19): an earlier staging step left
+  `tests/evidence_ledger/model.rs` in the index as an intent-to-add entry, so
+  `make spelling` failed because `git ls-files` enumerated a path that did not
+  exist. Removing the stale entry with `git update-index --force-remove` and
+  staging the intended files cleared it; the content gates had already passed.
+- Observation (2026-12-19): the final tolerance counters are 14 changed
+  non-`ExecPlan` files, 449 net code lines, 7 configuration lines, and 1,061
+  documentation lines, all within the configured limits.
 
 ## Decision log
 
@@ -396,6 +409,20 @@ ledger, and the scope was cut before approval. The only earlier plan,
   support; that remains a review obligation. Tolerance counters after `EP-M2`:
   10 files, 449 code lines, 7 configuration lines, and 940 documentation lines.
   `EP-M3` is next.
+
+### `EP-M3` outcome
+
+- Delivered: the updated `docs/murder-design.md` §2.1 and claim-class and
+  lifecycle subsection; index rows in `docs/contents.md`; layout entries in
+  `docs/repository-layout.md`; the "Maintaining the evidence ledger" section in
+  `docs/developers-guide.md`; the "Compatibility claims" section in
+  `docs/users-guide.md`; and the ticked roadmap task 1.1.1 in `docs/roadmap.md`.
+- Evidence: `make fmt`; the nine milestone gates exited 0; tolerance counters
+  are 14 files, 449 code lines, 7 configuration lines, and 1,061 documentation
+  lines.
+- Retrospective: the closure changes are documentation only, and the ledger
+  test target is unchanged. The roadmap preamble now records that tasks other
+  than 1.1.1 remain unchecked. No further work remains in this `ExecPlan`.
 
 ## Context and orientation
 
@@ -898,3 +925,6 @@ D10 (no ADR).
 - 2026-12-18: the owner chose to move the `leynos/lody-docs` pin forward
   (D13). `EP-M1` now picks the pin, checks the Lody baseline is unchanged, and
   updates the design, the roadmap link, and the fixture manifest example.
+- 2026-12-19: `EP-M2` and `EP-M3` delivered; the model merged into
+  `tests/evidence_ledger.rs` to satisfy both the file-size and file-count
+  tolerances; the plan is complete.

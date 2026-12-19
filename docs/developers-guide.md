@@ -120,6 +120,76 @@ no test pins the block's text.
 Install `clang`, `lld`, `mold`, `python3`, and `cargo-audit` before running the
 full generated workflow locally on Linux.
 
+## Maintaining the evidence ledger
+
+The [evidence ledger](contracts/evidence-ledger.json) is the normative record
+of pins, evidence items, classified claims, and capabilities for the Flock
+profiles; the [Flock compatibility profiles](flock-profiles.md) narrative
+explains them in prose and does not repeat ledger rows. The `evidence_ledger`
+integration test target checks the ledger's consistency and is run by
+`make test`.
+
+### Claim classes and statuses
+
+Each claim has one of five classes: `known-rule`, a rule stated by upstream
+material that was read directly; `assumption`, a condition not established by
+the cited evidence; `open-gap`, a required element upstream does not yet
+answer, which blocks every capability that needs it; `unsupported`, an explicit
+exclusion from the profile; or `murder-policy`, a Murder decision rather than
+upstream knowledge. A capability's required claims are the claims of its listed
+elements that apply to its profile and are not `unsupported`. Its status is
+`blocked` if any required claim is an `open-gap`, otherwise
+`assumption-dependent` if any is an `assumption`, and otherwise
+`rules-recorded`; no status means "supported".
+
+### Profile lifecycle
+
+Each profile carries a lifecycle, `candidate` or `frozen`, and a revision
+number. While a profile is a candidate, claims may be reclassified as evidence
+arrives, raising the revision. Pins never change under an existing profile
+identifier. Once a profile is frozen, any change to a rule requires a new
+profile identifier. Both initial profiles are candidates at revision 1.
+
+### Consistency checks
+
+The target at `tests/evidence_ledger.rs` parses the committed ledger into a
+typed model and checks six invariants:
+
+- `INV-refs`: identifiers are unique; evidence subjects and reporters, claim
+  profiles and evidence references, and capability profiles resolve.
+- `INV-pins`: each of the five required roles appears exactly once, with a
+  40-digit lower-case hexadecimal git revision or a non-empty package version.
+- `INV-evidence`: a `known-rule` cites at least one evidence item with basis
+  `upstream-read` or `upstream-checked`; a `murder-policy` cites one with basis
+  `murder-decision`.
+- `INV-coverage`: the reader profile has a non-`unsupported` claim for each of
+  `snapshot`, `delta`, `tuple-key`, `clock`, `tombstone`, and
+  `version-summary`; the authoring profile has one for each of `clock`,
+  `delta`, and `snapshot`.
+- `INV-gaps`: every `open-gap` names a tracker, and each profile it applies to
+  has a capability that lists the gap's element.
+- `INV-status`: every capability has at least one required claim, and its
+  stated status equals the derived status.
+
+The implementation of the checks lives in `tests/evidence_ledger/checks.rs`.
+The same target also checks the status rule and seeds one fault for each check,
+showing that the corresponding check reports it.
+
+### Review checklist
+
+The checks cannot establish that a statement is true or supported by its
+citation. For every claim, a reviewer who did not write it confirms that:
+
+- the cited passage supports the statement;
+- the statement is in original words and copies no upstream text;
+- the basis and source kind match the cited row; and
+- the class is the weakest the evidence allows.
+
+For the record as a whole, the reviewer also confirms that no licence or route
+decision appears, no upstream text was copied, and no pin changed under an
+existing profile identifier. The record's findings and dispositions belong in
+the pull request that changes the ledger.
+
 ## Release workflow
 
 Application projects render `.github/workflows/release.yml`. A tag push matching

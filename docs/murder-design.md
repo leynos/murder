@@ -65,8 +65,31 @@ The protocol baseline is `leynos/lody-docs` at
 `66137e4c613eadd3f290dd5fea9829826f74a3e5`. It records an inspection of
 `LodyAI/Lody` at `61bd9701a5ed6899a9f42787df682acfc3fd7d4b` and the published
 packages `@loro-dev/flock-wasm` 0.5.0, `loro-repo` 0.25.0, and
-`@loro-dev/streams-crdt` 0.20.0. Its findings come from source/package reading
-and finite models; they do not verify a running service.[^1][^7]
+`@loro-dev/streams-crdt` 0.20.0. The Streams adapter is the Flock adapter module
+`dist/flock.js` in `@loro-dev/streams-crdt` 0.20.0. Its findings come from
+source/package reading and finite models; they do not verify a running
+service.[^1][^7]
+
+The [evidence ledger](contracts/evidence-ledger.json) records the pins,
+evidence items, classified claims, and capabilities of the
+[Flock compatibility profiles](flock-profiles.md).
+
+#### Claim classes and lifecycle
+
+Each claim has one of five classes: `known-rule` (a rule stated by upstream
+material that was read directly), `assumption` (a condition not established by
+the cited evidence), `open-gap` (a required element upstream does not yet
+answer), `unsupported` (an explicit exclusion), or `murder-policy` (a Murder
+decision). A capability's required claims are the claims of its listed elements
+that apply to its profile and are not `unsupported`. Its status is `blocked` if
+any required claim is an `open-gap`, `assumption-dependent` if none is and any
+is an `assumption`, and `rules-recorded` otherwise; no status means "supported".
+
+Each profile carries a lifecycle, `candidate` or `frozen`, and a revision
+number. While a profile is a candidate, claims may be reclassified as evidence
+arrives, raising the revision. Pins never change under an existing profile
+identifier. Once a profile is frozen, any rule change requires a new profile
+identifier.
 
 The consumer alignment uses Youxia PR 12 at
 `284127edaf6b78e9db7a504dc4215c7ac5ef016f` and Magitek PR 14 at

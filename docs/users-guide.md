@@ -51,6 +51,14 @@ events. A new push to a pull request therefore cancels the run for the previous
 head, while a dispatch is never cancelled while it runs. Dispatches on the same
 ref still share a group, so a newer dispatch can replace an older pending one.
 
+## Compatibility claims
+
+No Flock capability is supported yet. The
+[Flock compatibility profiles](flock-profiles.md) explain the candidate reader
+and authoring profiles and what each status means; the
+[evidence ledger](contracts/evidence-ledger.json) is the normative record. No
+capability status means "supported".
+
 ## Validation and Environment Policy
 
 This project denies `unknown_lints`, `renamed_and_removed_lints`,

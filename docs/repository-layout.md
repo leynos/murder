@@ -29,11 +29,18 @@ compact and omits build output such as `target/`.
 ├── docs/
 │   ├── adrs/
 │   │   └── adr-nnnn-title-slug.md
+│   ├── contracts/
+│   │   ├── evidence-ledger.json
+│   │   ├── fixture-manifest.example.json
+│   │   ├── fixture-manifest.schema.json
+│   │   └── replica-boundary.md
+│   ├── execplans/
+│   │   ├── 1-1-1-initial-reader-profile-and-evidence-ledger.md
+│   │   └── define-native-flock-design.md
 │   ├── contents.md
 │   ├── developers-guide.md
-
+│   ├── flock-profiles.md
 │   ├── polonius.md
-
 │   ├── repository-layout.md
 │   ├── users-guide.md
 │   └── ...
@@ -46,7 +53,9 @@ compact and omits build output such as `target/`.
 │   └── lib.rs
 
 ├── tests/
-│   └── stub.rs
+│   ├── evidence_ledger/
+│   │   └── checks.rs
+│   └── evidence_ledger.rs
 ├── tools/
 │   └── mold/
 │       ├── SHA256SUMS
@@ -93,6 +102,12 @@ compact and omits build output such as `target/`.
 - `docs/adrs/`: Holds the Architecture Decision Records that record accepted
   and proposed architectural decisions, named `adr-nnnn-title-slug.md` in
   allocation order.
+- `docs/contracts/`: Holds versioned contracts and machine-readable records,
+  including the [evidence ledger](contracts/evidence-ledger.json), the replica
+  boundary, and the fixture manifest schema and example.
+- `docs/execplans/`: Holds execution plans for repository work.
+- `docs/flock-profiles.md`: Explains the Flock compatibility profiles and how
+  to read the evidence ledger.
 - `docs/contents.md`: Indexes the documentation set and should be updated when
   documentation files are added, renamed, or removed.
 - `docs/users-guide.md`: Explains how to use the generated project and its
@@ -113,8 +128,10 @@ compact and omits build output such as `target/`.
   by the Make targets.
 - `tests/`: Holds integration and behavioural tests that exercise public
   behaviour.
-- `tests/stub.rs`: Keeps the generated test directory valid until real tests
-  replace it.
+- `tests/evidence_ledger.rs`: Checks the committed evidence ledger's
+  consistency invariants, status rule, and seeded faults.
+- `tests/evidence_ledger/checks.rs`: Holds the six invariant checks used by the
+  evidence ledger tests.
 - `tools/mold/`: Pins the `mold` release version and the checksums the
   installer verifies.
 - `.yamllint.yml`: Extends the shared estate configuration with local ignores
