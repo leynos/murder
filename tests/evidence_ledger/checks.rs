@@ -1,26 +1,30 @@
 //! Invariant checks over the typed Flock evidence ledger.
 
-use std::{collections::BTreeSet, path::Path};
+use std::collections::BTreeSet;
 
 use super::{Capability, Claim, ClaimClass, Evidence, Ledger, Pin, Subject, derive_status};
 
 type Ids<'a> = BTreeSet<&'a str>;
 
 const ROLES: [&str; 5] = ["lody", "lody-docs", "flock", "loro-repo", "streams-adapter"];
-const READ: [&str; 2] = ["upstream-read", "upstream-checked"];
-const UPSTREAM: [&str; 3] = ["upstream-read", "upstream-checked", "upstream-reported"];
+const DIRECT: [&str; 5] = [
+    "upstream-read",
+    "upstream-checked",
+    "upstream-observed",
+    "upstream-declared",
+    "upstream-documented",
+];
+fn is_upstream(basis: &str) -> bool { basis == "upstream-reported" || DIRECT.contains(&basis) }
+const READER_REQUIRED: [&str; 6] = [
+    "snapshot",
+    "delta",
+    "tuple-key",
+    "clock",
+    "tombstone",
+    "version-summary",
+];
 const REQUIRED: [(&str, &[&str]); 2] = [
-    (
-        "reader",
-        &[
-            "snapshot",
-            "delta",
-            "tuple-key",
-            "clock",
-            "tombstone",
-            "version-summary",
-        ],
-    ),
+    ("reader", &READER_REQUIRED),
     ("authoring", &["clock", "delta", "snapshot"]),
 ];
 
@@ -67,7 +71,7 @@ fn refs(l: &Ledger) -> Vec<String> {
 
 fn item_refs(e: &Evidence, roles: &Ids) -> Vec<String> {
     let id = e.id.as_str();
-    let up = UPSTREAM.contains(&e.basis.as_str());
+    let up = is_upstream(&e.basis);
     let subject = match &e.subject {
         Subject::Role(r) if !roles.contains(r.as_str()) => {
             Some(format!("evidence {id}: bad role {r}"))
@@ -90,7 +94,37 @@ fn item_refs(e: &Evidence, roles: &Ids) -> Vec<String> {
 }
 
 fn section_exists(path: &str, section: &str) -> bool {
-    !section.trim().is_empty() && Path::new(env!("CARGO_MANIFEST_DIR")).join(path).is_file()
+    let wanted = section.trim();
+    let text = match path {
+        "docs/murder-design.md" => include_str!("../../docs/murder-design.md"),
+        "docs/adrs/adr-0001-native-flock-implementation.md" => {
+            include_str!("../../docs/adrs/adr-0001-native-flock-implementation.md")
+        }
+        "docs/adrs/adr-0002-host-owned-transport-and-authority.md" => {
+            include_str!("../../docs/adrs/adr-0002-host-owned-transport-and-authority.md")
+        }
+        "docs/contracts/replica-boundary.md" => {
+            include_str!("../../docs/contracts/replica-boundary.md")
+        }
+        "docs/execplans/1-1-1-initial-reader-profile-and-evidence-ledger.md" => {
+            include_str!("../../docs/execplans/1-1-1-initial-reader-profile-and-evidence-ledger.md")
+        }
+        _ => return false,
+    };
+    let is_heading = |title: &str| {
+        !title.is_empty()
+            && text.lines().any(|raw| {
+                let trimmed = raw.trim();
+                trimmed.starts_with('#') && trimmed.trim_start_matches('#').trim() == title
+            })
+    };
+    wanted.strip_prefix("Decision log ").map_or_else(
+        || is_heading(wanted.trim_start_matches('§').trim()),
+        |id| {
+            let item = format!("- {id}.");
+            is_heading("Decision log") && text.lines().any(|raw| raw.trim().starts_with(&item))
+        },
+    )
 }
 
 fn claim_refs(c: &Claim, profiles: &Ids, facts: &Ids) -> Vec<String> {
@@ -137,9 +171,9 @@ fn basis(l: &Ledger) -> Vec<String> {
     l.claims
         .iter()
         .filter_map(|c| {
-            let need: &[&str] = match c.class {
-                ClaimClass::KnownRule => &READ,
-                ClaimClass::MurderPolicy => &["murder-decision"],
+            let (need, label): (&[&str], &str) = match c.class {
+                ClaimClass::KnownRule => (&DIRECT, "a direct upstream basis"),
+                ClaimClass::MurderPolicy => (&["murder-decision"], "murder-decision"),
                 _ => return None,
             };
             let cited = c.evidence.iter().any(|w| {
@@ -147,7 +181,7 @@ fn basis(l: &Ledger) -> Vec<String> {
                     .iter()
                     .any(|e| e.id == *w && need.contains(&e.basis.as_str()))
             });
-            (!cited).then(|| format!("claim {}: needs {need:?}", c.id))
+            (!cited).then(|| format!("claim {}: needs {label}", c.id))
         })
         .collect()
 }

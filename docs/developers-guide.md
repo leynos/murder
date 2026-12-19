@@ -132,15 +132,15 @@ integration test target checks the ledger's consistency and is run by
 ### Claim classes and statuses
 
 Each claim has one of five classes: `known-rule`, a rule stated by upstream
-material that was read directly; `assumption`, a condition not established by
-the cited evidence; `open-gap`, a required element upstream does not yet
-answer, which blocks every capability that needs it; `unsupported`, an explicit
-exclusion from the profile; or `murder-policy`, a Murder decision rather than
-upstream knowledge. A capability's required claims are the claims of its listed
-elements that apply to its profile and are not `unsupported`. Its status is
-`blocked` if any required claim is an `open-gap`, otherwise
-`assumption-dependent` if any is an `assumption`, and otherwise
-`rules-recorded`; no status means "supported".
+material that was read, checked, observed, declared, or documented directly;
+`assumption`, a condition not established by the cited evidence; `open-gap`, a
+required element upstream does not yet answer, which blocks every capability
+that needs it; `unsupported`, an explicit exclusion from the profile; or
+`murder-policy`, a Murder decision rather than upstream knowledge. A
+capability's required claims are the claims of its listed elements that apply
+to its profile and are not `unsupported`. Its status is `blocked` if any
+required claim is an `open-gap`, otherwise `assumption-dependent` if any is an
+`assumption`, and otherwise `rules-recorded`; no status means "supported".
 
 ### Profile lifecycle
 
@@ -148,7 +148,9 @@ Each profile carries a lifecycle, `candidate` or `frozen`, and a revision
 number. While a profile is a candidate, claims may be reclassified as evidence
 arrives, raising the revision. Pins never change under an existing profile
 identifier. Once a profile is frozen, any change to a rule requires a new
-profile identifier. Both initial profiles are candidates at revision 1.
+profile identifier. Both initial profiles are candidates at revision 2, raised
+from revision 1 when the post-assessment repair reclassified and added claims
+and evidence labels.
 
 ### Consistency checks
 
@@ -156,12 +158,15 @@ The target at `tests/evidence_ledger.rs` parses the committed ledger into a
 typed model and checks six invariants:
 
 - `INV-refs`: identifiers are unique; evidence subjects and reporters, claim
-  profiles and evidence references, and capability profiles resolve.
+  profiles and evidence references, and capability profiles resolve. A section
+  subject resolves to a heading, or to a decision item under the decision log,
+  in the cited file.
 - `INV-pins`: each of the five required roles appears exactly once, with a
   40-digit lower-case hexadecimal git revision or a non-empty package version.
 - `INV-evidence`: a `known-rule` cites at least one evidence item with basis
-  `upstream-read` or `upstream-checked`; a `murder-policy` cites one with basis
-  `murder-decision`.
+  `upstream-read`, `upstream-checked`, `upstream-observed`,
+  `upstream-declared`, or `upstream-documented`; a `murder-policy` cites one
+  with basis `murder-decision`.
 - `INV-coverage`: the reader profile has a non-`unsupported` claim for each of
   `snapshot`, `delta`, `tuple-key`, `clock`, `tombstone`, and
   `version-summary`; the authoring profile has one for each of `clock`,
@@ -171,9 +176,15 @@ typed model and checks six invariants:
 - `INV-status`: every capability has at least one required claim, and its
   stated status equals the derived status.
 
+The development dependencies `googletest`, `pretty_assertions`, `rstest`,
+`serde` with `derive`, and `serde_json` are dev-only and serve this integration
+target. Cargo fetches them during `make test`; the crate has no runtime
+dependency.
+
 The implementation of the checks lives in `tests/evidence_ledger/checks.rs`.
-The same target also checks the status rule and seeds one fault for each check,
-showing that the corresponding check reports it.
+The same target also checks the status rule and seeds faults for each check and
+each branch of the evidence and capability rules, showing that the
+corresponding check reports each fault with its exact diagnostic.
 
 ### Review checklist
 

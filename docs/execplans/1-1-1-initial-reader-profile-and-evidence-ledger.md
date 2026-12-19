@@ -5,7 +5,7 @@ This ExecPlan (execution plan) is a living document. The sections `Constraints`,
 `Outcomes & retrospective`, `Conformance basis`, and `Verification plan` must
 be kept up to date as work proceeds.
 
-Status: BLOCKED (post-assessment repairs await owner direction, D15)
+Status: COMPLETE (EP-M1 to EP-M3 and D16 repairs delivered 2026-12-19)
 
 Branch: `1-1-1-initial-reader-profile-and-evidence-ledger`
 
@@ -124,7 +124,8 @@ git diff --numstat origin/main...HEAD -- . ":(exclude)$plan" | awk '
 ```
 
 - Files: more than 14 changed non-ExecPlan files.
-- Code: more than 450 net lines.
+- Code: more than 550 net lines (raised from 450 by the owner on 2026-12-19,
+  D16).
 - Configuration: more than 20 net lines.
 - Documentation: more than 1,300 net lines.
 - Interface: any change under `src/`, or any new public item.
@@ -200,17 +201,22 @@ ledger, and the scope was cut before approval. The only earlier plan,
     `docs/repository-layout.md`, `docs/developers-guide.md`, and
     `docs/users-guide.md` are updated; roadmap task 1.1.1 is ticked; all nine
     gates passed and `EP-M3` was committed and pushed.
-- [ ] (2026-12-19 01:26Z) Post-assessment repairs; blocked on owner direction
-  (D15).
+- [x] (2026-12-19) Post-assessment repairs (D16).
   - ExecPlan completeness reply `7857775876` reported four in-scope defects:
     merge claims unqualified for cross-key clock moves, version-summary
     exceptions unrecorded, source basis labels collapsed, and section
     references not checked. CodeRabbit's pre-merge summary `7814376123` marks
     Testing (Overall) an error and Developer Documentation a warning.
-  - Repair needs additional test code (the candidate is at 449 of 450 net code
-    lines and 14 of 14 changed files), a wider basis vocabulary than the
-    approved abstract model allows, and a relaxation of D7's one seeded fault
-    per check. No repair is applied; see D15.
+  - All four defects and both pre-merge rows are repaired: the basis
+    vocabulary gains `upstream-observed`, `upstream-declared`, and
+    `upstream-documented` with the 72 rows remapped and `E-V11` added;
+    `CL-MERGE-LWW`, `CL-MERGE-CONVERGENCE`, `CL-MERGE-CROSS-KEY-CLOCK`,
+    `CL-VERSION-EXCEPTIONS`, and `CL-VERSION-UNRESOLVED` record the pinned
+    exceptions and unresolved behaviour; both profiles rise to revision 2;
+    `reader-version-summaries` becomes `assumption-dependent`; the section
+    check resolves headings and decision-log items; the test target covers
+    eighteen seeded faults with an exact-message oracle; and the developers'
+    guide documents the dev-only dependencies.
 
 ## Surprises & discoveries
 
@@ -285,9 +291,13 @@ ledger, and the scope was cut before approval. The only earlier plan,
   `make spelling` failed because `git ls-files` enumerated a path that did not
   exist. Removing the stale entry with `git update-index --force-remove` and
   staging the intended files cleared it; the content gates had already passed.
-- Observation (2026-12-19): the final tolerance counters are 14 changed
-  non-`ExecPlan` files, 449 net code lines, 7 configuration lines, and 1,061
-  documentation lines, all within the configured limits.
+- Observation (2026-12-19): the post-assessment repairs remapped 72 evidence
+  rows to `upstream-observed`, `upstream-declared`, or `upstream-documented`,
+  added `E-V11`, and raised both candidate profiles to revision 2. The section
+  check resolves `§` headings by their text and decision-log entries by their
+  item identifier. The final tolerance counters are 14 changed non-`ExecPlan`
+  files, 549 net code lines, 7 configuration lines, and 1,138 documentation
+  lines, all within the approved limits.
 
 ## Decision log
 
@@ -433,6 +443,15 @@ ledger, and the scope was cut before approval. The only earlier plan,
   lines (530 total) for the seeded faults and heading checks. Awaiting
   direction; no repair is applied. Date/Author: 2026-12-19, implementation
   agent, after CodeRabbit's ExecPlan assessment `7857775876`.
+- D16. Decision (owner): approve option 1 and raise the code tolerance. On
+  2026-12-19 the owner approved extending the basis vocabulary with
+  `upstream-observed`, `upstream-declared`, and `upstream-documented`, widening
+  `INV-evidence` to accept them, and remapping the 72 affected rows faithfully.
+  The owner also approved raising the code tolerance from 450 to about 550 net
+  code lines for the heading-aware section check and the additional seeded
+  faults. D15 is resolved; the post-assessment repairs proceed within the
+  existing 14-file limit. Date/Author: 2026-12-19, owner approval recorded by
+  the implementation agent.
 
 ## Outcomes & retrospective
 
@@ -482,6 +501,30 @@ ledger, and the scope was cut before approval. The only earlier plan,
 - Retrospective: the closure changes are documentation only, and the ledger
   test target is unchanged. The roadmap preamble now records that tasks other
   than 1.1.1 remain unchecked. No further work remains in this `ExecPlan`.
+
+### Post-assessment repair outcome
+
+- Delivered: the extended basis vocabulary and remapped evidence rows in
+  `docs/contracts/evidence-ledger.json` (107 evidence items, 51 claims, 13
+  capabilities; both profiles at candidate revision 2); the revised merge and
+  version-summary claims; heading-aware section resolution and eighteen seeded
+  faults in `tests/evidence_ledger.rs` and `tests/evidence_ledger/checks.rs`;
+  and updated wording in `docs/flock-profiles.md`, `docs/developers-guide.md`,
+  and `docs/murder-design.md`.
+- Evidence: `cargo test --test evidence_ledger` passes 27 tests; each seeded
+  fault carries an exact expected diagnostic that only its owning check emits,
+  so replacing that check body with `Vec::new()` or `None` removes the message
+  and fails the case. Mutation checks confirmed this: emptying `refs`, `pins`,
+  `basis`, `cover`, `gaps`, or `status` failed 4, 5, 3, 2, 2, and 2 seeded
+  cases; returning `None` from `pin_shape` failed 4; disabling the tracker
+  branch failed 1; returning `None` for a missing-claim capability failed 1;
+  restoring file-existence-only section resolution failed `missing_section` and
+  `missing_decision`. `jq empty` exits 0; the full gate run is recorded with
+  the pull request.
+- Retrospective: the repair stayed within the 14-file limit and the approved
+  550-line code tolerance, at 549 of 550 net code lines. The basis vocabulary
+  now preserves every pinned label, and the section check reads the cited file
+  rather than trusting its path. No further work remains in this `ExecPlan`.
 
 ## Context and orientation
 
@@ -581,7 +624,8 @@ The ledger is one JSON document with camelCase keys and a `ledgerVersion`.
 - Evidence items: identifier, subject (a pin role, or a path and section in
   this repository for a Murder decision), optional reporter (`lody-docs` when
   the item is one of its rows), locator, optional upstream identifier, basis
-  (`upstream-read`, `upstream-checked`, `upstream-reported`,
+  (`upstream-read`, `upstream-checked`, `upstream-observed`,
+  `upstream-declared`, `upstream-documented`, `upstream-reported`,
   `registry-metadata`, or `murder-decision`), and source kind (`documentation`,
   `type-declaration`, `implementation-source`, `executed-behaviour`,
   `registry-metadata`, or `murder-design`).
@@ -612,8 +656,9 @@ committed file.
   has a 40-digit hexadecimal revision; a package pin has a version. The check
   is on shape; no test asserts a pin's value.
 - `INV-evidence`: a `known-rule` cites at least one evidence item with basis
-  `upstream-read` or `upstream-checked`. A `murder-policy` cites at least one
-  with basis `murder-decision`.
+  `upstream-read`, `upstream-checked`, `upstream-observed`,
+  `upstream-declared`, or `upstream-documented`. A `murder-policy` cites at
+  least one with basis `murder-decision`.
 - `INV-coverage`: for the reader profile, each of `snapshot`, `delta`,
   `tuple-key`, `clock`, `tombstone`, and `version-summary` has at least one
   claim that is not `unsupported`. For the authoring profile, `clock`, `delta`,
@@ -627,8 +672,9 @@ There is no lemma beyond these.
 
 ### Axioms (trusted, not verified here)
 
-- `AXIOM-lody-docs`: a `leynos/lody-docs` row with basis "Read" or "Checked"
-  describes its source correctly. Every known rule depends on this.
+- `AXIOM-lody-docs`: a `leynos/lody-docs` row with basis "Read", "Checked",
+  "Observed", "Declared", or "Documented" describes its source correctly. Every
+  known rule depends on this.
 - `AXIOM-registry`: `registry.npmjs.org` reports the true version and licence
   field of a published package. The licence is recorded as published, not as
   legal advice.
@@ -709,8 +755,8 @@ that cites a moved footnote and correct any the newer documents contradict.
 Leave `docs/execplans/define-native-flock-design.md` alone; it is historical.
 
 Run host check H1. Write `docs/contracts/evidence-ledger.json` with
-`ledgerVersion` 1 and two profiles, both `candidate` at revision 1:
-`lody-flock-0.5.0-reader-candidate` and
+`ledgerVersion` 1 and two profiles, both `candidate` at revision 1 (both rose
+to revision 2 in the D16 repair): `lody-flock-0.5.0-reader-candidate` and
 `lody-flock-0.5.0-authoring-unqualified`.
 
 Record the five pins from `Artefacts and notes`. Record one evidence item for
@@ -987,3 +1033,8 @@ D10 (no ADR).
 - 2026-12-19: `EP-M2` and `EP-M3` delivered; the model merged into
   `tests/evidence_ledger.rs` to satisfy both the file-size and file-count
   tolerances; the plan is complete.
+- 2026-12-19: owner approved the D16 amendments: the basis vocabulary gains
+  `upstream-observed`, `upstream-declared`, and `upstream-documented` (with
+  `INV-evidence` and the `AXIOM-lody-docs` wording widened to match), and the
+  code tolerance rises from 450 to 550 net lines. Post-assessment repairs
+  resumed and are delivered.

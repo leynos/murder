@@ -7,7 +7,7 @@
 use std::collections::BTreeSet;
 
 use checks::problems;
-use googletest::prelude::{assert_that, contains_substring};
+use googletest::prelude::{assert_that, eq};
 use pretty_assertions::assert_eq;
 use rstest::rstest;
 use serde::Deserialize;
@@ -63,7 +63,7 @@ struct Pin {
     licence: String,
     retrieved: String,
 }
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Clone)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[expect(dead_code, reason = "schema fields checked by deserialization")]
 struct Evidence {
@@ -75,13 +75,13 @@ struct Evidence {
     basis: String,
     source_kind: String,
 }
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Clone)]
 #[serde(untagged)]
 enum Subject {
     Role(String),
     Section { path: String, section: String },
 }
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 #[expect(dead_code, reason = "schema fields checked by deserialization")]
 struct Claim {
@@ -102,7 +102,7 @@ enum ClaimClass {
     Unsupported,
     MurderPolicy,
 }
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 struct Capability {
     id: String,
@@ -175,62 +175,128 @@ enum Fault {
     ElementWithoutClaims,
     GapWithoutCapability,
     WrongStatus,
+    BadSection(&'static str, &'static str),
+    GitRevision(char, usize),
+    BlankPackageVersion,
+    UnsupportedRequiredElement,
+    MurderPolicyWithoutDecision,
+    KnownRuleReportedOnly,
+    DuplicateIdentifiers,
+    GapWithoutTracker,
+    CapabilityWithoutClaims,
 }
 
 #[rstest]
-#[case::dangling_evidence_reference(Fault::DanglingEvidence, "CL-TUPLE-KEY")]
-#[case::missing_pin_role(Fault::MissingPin, "loro-repo")]
-#[case::known_rule_without_evidence(Fault::KnownRuleWithoutEvidence, "CL-TUPLE-KEY")]
-#[case::required_element_without_claims(Fault::ElementWithoutClaims, "version-summary")]
-#[case::open_gap_dropped_from_capability(Fault::GapWithoutCapability, "CL-META-READER-GAP")]
-#[case::wrong_capability_status(Fault::WrongStatus, "reader-merge")]
+#[case::dangling_evidence_reference(Fault::DanglingEvidence, &["claim CL-TUPLE-KEY: unknown evidence E-NO-SUCH"])]
+#[case::missing_pin_role(Fault::MissingPin, &["pin loro-repo: appears 0 times"])]
+#[case::known_rule_without_evidence(Fault::KnownRuleWithoutEvidence, &["claim CL-TUPLE-KEY: needs a direct upstream basis"])]
+#[case::required_element_without_claims(Fault::ElementWithoutClaims, &["reader profile: no claim for version-summary"])]
+#[case::open_gap_dropped_from_capability(Fault::GapWithoutCapability, &["open-gap CL-META-READER-GAP: unlisted in lody-flock-0.5.0-reader-candidate"])]
+#[case::wrong_capability_status(Fault::WrongStatus, &["capability reader-merge: wrong status"])]
+#[case::missing_section(Fault::BadSection("M-1", "§99. Missing"), &["evidence M-1: bad section docs/murder-design.md"])]
+#[case::missing_decision(Fault::BadSection("M-PLAN-D4", "Decision log D999"), &["evidence M-PLAN-D4: bad section docs/execplans/1-1-1-initial-reader-profile-and-evidence-ledger.md"])]
+#[case::short_git_revision(Fault::GitRevision('a', 39), &["pin lody: wrong shape for git-revision"])]
+#[case::uppercase_git_revision(Fault::GitRevision('A', 40), &["pin lody: wrong shape for git-revision"])]
+#[case::non_hex_git_revision(Fault::GitRevision('g', 40), &["pin lody: wrong shape for git-revision"])]
+#[case::blank_package_version(Fault::BlankPackageVersion, &["pin flock: wrong shape for npm-package"])]
+#[case::unsupported_required_element(Fault::UnsupportedRequiredElement, &["reader profile: no claim for snapshot"])]
+#[case::murder_policy_without_decision(Fault::MurderPolicyWithoutDecision, &["claim CL-MERGE-POLICY-CONFLICT: needs murder-decision"])]
+#[case::known_rule_reported_only(Fault::KnownRuleReportedOnly, &["claim CL-MERGE-EQUAL-CLOCK: needs a direct upstream basis"])]
+#[case::duplicate_identifiers(Fault::DuplicateIdentifiers, &["duplicate evidence E-U1", "duplicate claim CL-MERGE-LWW", "duplicate capability reader-merge"])]
+#[case::gap_without_tracker(Fault::GapWithoutTracker, &["open-gap CL-META-READER-GAP: no tracker"])]
+#[case::capability_without_claims(Fault::CapabilityWithoutClaims, &["capability reader-typed-failure: no required claim"])]
 fn seeded_fault_is_reported(
     #[case] fault: Fault,
-    #[case] expected: &str,
+    #[case] expected: &[&str],
 ) -> Result<(), Box<dyn std::error::Error>> {
     let mut ledger = parse_committed_ledger()?;
     apply_fault(fault, &mut ledger)?;
-    assert_fault_reported(&ledger, expected);
-    Ok(())
-}
-
-fn assert_fault_reported(l: &Ledger, expected: &str) {
-    let reported = problems(l);
-    assert_that!(
-        reported.join("\n").as_str(),
-        contains_substring(expected),
-        "reported problems should name {expected}: {reported:?}"
-    );
-}
-
-fn apply_fault(fault: Fault, l: &mut Ledger) -> Result<(), String> {
-    match fault {
-        Fault::DanglingEvidence => claim_mut(l, "CL-TUPLE-KEY")?
-            .evidence
-            .push(String::from("E-NO-SUCH")),
-        Fault::MissingPin => l.pins.retain(|p| p.role != "loro-repo"),
-        Fault::KnownRuleWithoutEvidence => claim_mut(l, "CL-TUPLE-KEY")?.evidence.clear(),
-        Fault::ElementWithoutClaims => l.claims.retain(|c| c.element != "version-summary"),
-        Fault::GapWithoutCapability => capability_mut(l, "reader-session-catalogue-coverage")?
-            .elements
-            .clear(),
-        Fault::WrongStatus => {
-            capability_mut(l, "reader-merge")?.status = CapabilityStatus::RulesRecorded;
-        }
+    let reported = problems(&ledger);
+    for line in expected {
+        assert_that!(
+            reported.iter().any(|p| p == line),
+            eq(true),
+            "expected {line:?} in {reported:?}"
+        );
     }
     Ok(())
 }
 
-fn claim_mut<'a>(l: &'a mut Ledger, id: &str) -> Result<&'a mut Claim, String> {
-    l.claims
-        .iter_mut()
-        .find(|c| c.id == id)
-        .ok_or_else(|| format!("ledger should contain claim {id}"))
+fn apply_fault(fault: Fault, l: &mut Ledger) -> Result<(), String> {
+    match fault {
+        Fault::DanglingEvidence => item_mut(&mut l.claims, "CL-TUPLE-KEY")?
+            .evidence
+            .push(String::from("E-NO-SUCH")),
+        Fault::MissingPin => l.pins.retain(|p| p.role != "loro-repo"),
+        Fault::KnownRuleWithoutEvidence => {
+            item_mut(&mut l.claims, "CL-TUPLE-KEY")?.evidence.clear();
+        }
+        Fault::ElementWithoutClaims => l.claims.retain(|c| c.element != "version-summary"),
+        Fault::GapWithoutCapability => clear_capability(l, "reader-session-catalogue-coverage")?,
+        Fault::WrongStatus => {
+            item_mut(&mut l.capabilities, "reader-merge")?.status = CapabilityStatus::RulesRecorded;
+        }
+        Fault::BadSection(id, value) => *section_mut(l, id)? = String::from(value),
+        Fault::GitRevision(c, n) => {
+            item_mut(&mut l.pins, "lody")?.revision = Some(c.to_string().repeat(n));
+        }
+        Fault::BlankPackageVersion => item_mut(&mut l.pins, "flock")?.version = Some(String::new()),
+        Fault::UnsupportedRequiredElement => {
+            l.claims.iter_mut().for_each(|c| c.class = Unsupported);
+        }
+        Fault::MurderPolicyWithoutDecision => {
+            item_mut(&mut l.claims, "CL-MERGE-POLICY-CONFLICT")?.evidence =
+                vec![String::from("E-U1")];
+        }
+        Fault::KnownRuleReportedOnly => {
+            item_mut(&mut l.evidence, "E-CL10")?.basis = String::from("upstream-reported");
+        }
+        Fault::DuplicateIdentifiers => {
+            let evidence = item_mut(&mut l.evidence, "E-U1")?.clone();
+            l.evidence.push(evidence);
+            let claim = item_mut(&mut l.claims, "CL-MERGE-LWW")?.clone();
+            l.claims.push(claim);
+            let capability = item_mut(&mut l.capabilities, "reader-merge")?.clone();
+            l.capabilities.push(capability);
+        }
+        Fault::GapWithoutTracker => item_mut(&mut l.claims, "CL-META-READER-GAP")?.tracker = None,
+        Fault::CapabilityWithoutClaims => clear_capability(l, "reader-typed-failure")?,
+    }
+    Ok(())
 }
 
-fn capability_mut<'a>(l: &'a mut Ledger, id: &str) -> Result<&'a mut Capability, String> {
-    l.capabilities
+fn clear_capability(l: &mut Ledger, id: &str) -> Result<(), String> {
+    item_mut(&mut l.capabilities, id)?.elements.clear();
+    Ok(())
+}
+
+trait Ident {
+    fn ident(&self) -> &str;
+}
+
+impl Ident for Claim {
+    fn ident(&self) -> &str { &self.id }
+}
+impl Ident for Capability {
+    fn ident(&self) -> &str { &self.id }
+}
+impl Ident for Evidence {
+    fn ident(&self) -> &str { &self.id }
+}
+impl Ident for Pin {
+    fn ident(&self) -> &str { &self.role }
+}
+
+fn item_mut<'a, T: Ident>(items: &'a mut [T], id: &str) -> Result<&'a mut T, String> {
+    items
         .iter_mut()
-        .find(|c| c.id == id)
-        .ok_or_else(|| format!("ledger should contain capability {id}"))
+        .find(|item| item.ident() == id)
+        .ok_or_else(|| format!("ledger should contain {id}"))
+}
+
+fn section_mut<'a>(l: &'a mut Ledger, id: &str) -> Result<&'a mut String, String> {
+    match &mut item_mut(&mut l.evidence, id)?.subject {
+        Subject::Section { section, .. } => Ok(section),
+        Subject::Role(_) => Err(format!("evidence {id} should have a section subject")),
+    }
 }

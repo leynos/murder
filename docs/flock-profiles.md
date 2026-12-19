@@ -2,8 +2,8 @@
 
 ## Status and scope
 
-Candidate, 2026-12-18. This document explains the two initial Flock profile
-identifiers and how to read them. The
+Candidate, 2026-12-19. This document explains the two initial Flock profile
+identifiers at revision 2 and how to read them. The
 [evidence ledger](contracts/evidence-ledger.json) is the normative record of
 pins, evidence, claims, and capabilities; this narrative does not repeat its
 rows.
@@ -22,7 +22,8 @@ under an existing profile identifier.
 An **evidence item** records where a statement came from: its subject, which is
 a pin role or a section of a Murder design document; an optional upstream
 identifier and locator; a basis, which is one of `upstream-read`,
-`upstream-checked`, `upstream-reported`, `registry-metadata`, or
+`upstream-checked`, `upstream-observed`, `upstream-declared`,
+`upstream-documented`, `upstream-reported`, `registry-metadata`, or
 `murder-decision`; and a source kind, which is one of `documentation`,
 `type-declaration`, `implementation-source`, `executed-behaviour`,
 `registry-metadata`, or `murder-design`. Items reported by `leynos/lody-docs`
@@ -59,22 +60,36 @@ _Table 2: Capability statuses, in order of precedence._
 ## Lifecycle
 
 Each profile carries a lifecycle, `candidate` or `frozen`, and a revision
-number. Both initial profiles are `candidate` at revision 1. While a profile is
-candidate, claims may be reclassified as evidence arrives, raising the
-revision. Once frozen, any change to a rule requires a new profile identifier.
-Pins never change under an existing identifier. Roadmap task 1.1.2 may amend
-the candidate ledger before either profile freezes.
+number. Both initial profiles are `candidate` at revision 2, raised from
+revision 1 when the post-assessment repair reclassified and added claims and
+evidence labels. While a profile is candidate, claims may be reclassified as
+evidence arrives, raising the revision. Once frozen, any change to a rule
+requires a new profile identifier. Pins never change under an existing
+identifier. Roadmap task 1.1.2 may amend the candidate ledger before either
+profile freezes.
 
 ## Reader profile
 
 The profile identifier is `lody-flock-0.5.0-reader-candidate`. It covers the
 machine and workspace Flock documents at the pinned packages.
 
-- Snapshot import, delta import, tuple and prefix reads, tombstones, both
-  version summaries, bounded changes, and typed failure are `rules-recorded`:
-  their required claims are known rules or Murder policies.
+- Snapshot import, delta import, tuple and prefix reads, tombstones, bounded
+  changes, and typed failure are `rules-recorded`: their required claims are
+  known rules or Murder policies.
 - Merge is `assumption-dependent`, because its convergence claim assumes that
-  no two differing entries for one key share a clock.
+  no two differing entries for one key share a clock and that no whole clock
+  appears on two keys. The pinned material observes that the package accepts
+  one clock on two keys and moves the second-arriving entry to another counter,
+  with an outcome that depends on arrival order and merge order. The profile
+  records that repair as a known rule about malformed histories and draws no
+  general Murder prohibition from it.
+- Version summaries are `assumption-dependent`. The two summary rules are
+  recorded, with observed exceptions: a replica writing as the peer identifier
+  `__proto__` reports empty summaries even though its exported record names
+  that peer, and a `put` at physical time 2^53 is accepted after which
+  `version()` throws. What a compatible reader should report for clocks at or
+  beyond 2^53 and for that peer identifier is not established, so the profile
+  records it as an assumption.
 - Session catalogue coverage is `blocked` by the `metadata-store` open gap:
   what a read-only reader needs from `<workspaceId>:meta`, including its key
   shapes and payload formats, is not yet specified. The gap is tracked as

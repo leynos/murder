@@ -77,13 +77,14 @@ evidence items, classified claims, and capabilities of the
 #### Claim classes and lifecycle
 
 Each claim has one of five classes: `known-rule` (a rule stated by upstream
-material that was read directly), `assumption` (a condition not established by
-the cited evidence), `open-gap` (a required element upstream does not yet
-answer), `unsupported` (an explicit exclusion), or `murder-policy` (a Murder
-decision). A capability's required claims are the claims of its listed elements
-that apply to its profile and are not `unsupported`. Its status is `blocked` if
-any required claim is an `open-gap`, `assumption-dependent` if none is and any
-is an `assumption`, and `rules-recorded` otherwise; no status means "supported".
+material that was read, declared, documented, or observed directly),
+`assumption` (a condition not established by the cited evidence), `open-gap` (a
+required element upstream does not yet answer), `unsupported` (an explicit
+exclusion), or `murder-policy` (a Murder decision). A capability's required
+claims are the claims of its listed elements that apply to its profile and are
+not `unsupported`. Its status is `blocked` if any required claim is an
+`open-gap`, `assumption-dependent` if none is and any is an `assumption`, and
+`rules-recorded` otherwise; no status means "supported".
 
 Each profile carries a lifecycle, `candidate` or `frozen`, and a revision
 number. While a profile is a candidate, claims may be reclassified as evidence
@@ -215,12 +216,18 @@ The initial defensive policy rejects or quarantines differing values or
 tombstones for that same key and clock; it does not invent a tie-breaker.
 Record this policy and any divergence from reference behaviour in the profile.
 Do not infer an unverified global prohibition on different keys sharing a
-clock. The convergence claim covers admitted, unambiguous entries only.[^2]
+clock. A profile may record the package's observed repair for one clock on two
+keys as a known rule about malformed histories, while noting that which key
+keeps the clock in one bundle and whether repeated merging settles were not
+established. The convergence claim covers admitted, unambiguous entries
+only.[^2]
 
 Expose `version()` and `inclusiveVersion()` with the upstream distinction: the
 former summarizes visible entries by peer; the latter also accounts for
 overwritten peers. Preserve whatever metadata the qualified profile needs.
-Neither summary proves that every lower-clock entry exists locally.[^2][^3]
+Neither summary proves that every lower-clock entry exists locally. Record
+observed package limits on the summaries, and any compatible-reader behaviour
+the evidence leaves unresolved as an assumption rather than a rule.[^2][^3]
 
 ### 4.2. Import, query, and change semantics
 
