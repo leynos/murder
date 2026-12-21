@@ -5,7 +5,7 @@ This ExecPlan (execution plan) is a living document. The sections `Constraints`,
 `Outcomes & retrospective`, `Conformance basis`, and `Verification plan` must
 be kept up to date as work proceeds.
 
-Status: APPROVED (EP-M1 to EP-M3 delivered, D22 scope decision pending)
+Status: COMPLETE (EP-M1 to EP-M3 delivered, D23 approved 2026-12-21)
 
 Branch: `1-1-1-initial-reader-profile-and-evidence-ledger`
 
@@ -248,8 +248,8 @@ ledger, and the scope was cut before approval. The only earlier plan,
   checks. D21 closed the nested subject schema gap. All 42 current tests
   passed, including 33 seeded faults.
 
-- [ ] (2026-12-21) D22 corrected the status cross-reference. Confirm the
-  scope of the seeded faults before final assessment.
+- [x] (2026-12-21) D22 corrected the status cross-reference. D23 records
+  owner approval of the expanded coverage within the 700-line ceiling.
 
 ## Surprises & discoveries
 
@@ -592,9 +592,16 @@ ledger, and the scope was cut before approval. The only earlier plan,
   invariant. D21 explained the value of independent predicates but incorrectly
   treated that rationale as resolving authorization. D16 permitted additional
   faults and D20 settled the 700-line ceiling. Owner confirmation of the
-  subsequent expansion to 33 faults and a single 32-subset table remains
-  pending. The profile now points to Table 2 for capability statuses. Table 1
-  defines claim classes.
+  subsequent expansion to 33 faults and a single 32-subset table was pending at
+  that point. The profile now points to Table 2 for capability statuses. Table
+  1 defines claim classes.
+
+- D23. On 2026-12-21 the owner explicitly approved retaining all 33 seeded
+  fault cases and the exhaustive 32-subset status table within the approved
+  ceiling of 700 net test lines. This amends D7 and the original verification
+  plan by replacing one fault per invariant with the 33 cases described below.
+  It resolves D17 and D22 without changing the implementation or increasing the
+  budget.
 
 ## Outcomes & retrospective
 
