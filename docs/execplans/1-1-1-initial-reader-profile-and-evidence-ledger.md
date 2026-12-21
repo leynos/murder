@@ -5,8 +5,7 @@ This ExecPlan (execution plan) is a living document. The sections `Constraints`,
 `Outcomes & retrospective`, `Conformance basis`, and `Verification plan` must
 be kept up to date as work proceeds.
 
-Status: COMPLETE (EP-M1 to EP-M3 and post-assessment repairs delivered
-2026-12-19)
+Status: APPROVED (EP-M1 to EP-M3 delivered, D19 awaiting owner direction)
 
 Branch: `1-1-1-initial-reader-profile-and-evidence-ledger`
 
@@ -538,6 +537,14 @@ ledger, and the scope was cut before approval. The only earlier plan,
   dependency, close the decision-log scoping defect, clear both pre-merge
   Testing rows, and keep the candidate below 700 net code lines. Date/Author:
   2026-12-19, implementation agent.
+
+- D19. On 2026-12-21 the implementation agent reopened the D17 decision.
+  D18 exceeded the approved 550 net lines without owner confirmation. The
+  pushed tests add 686 net lines. Further test changes and merge await owner
+  direction on D7 and the code limit. The third assessment also identified an
+  overstatement in `CL-DELTA-SOURCE`. The revised claim limits the empty result
+  to the E-J33 samples and illustrates the later-time rule from pinned
+  `replication.md` lines 755–770.
 
 ## Outcomes & retrospective
 
