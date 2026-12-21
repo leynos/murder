@@ -76,7 +76,7 @@ struct Evidence {
     source_kind: String,
 }
 #[derive(Debug, Deserialize, Clone)]
-#[serde(untagged)]
+#[serde(untagged, deny_unknown_fields)]
 enum Subject {
     Role(String),
     Section { path: String, section: String },
@@ -120,6 +120,15 @@ enum CapabilityStatus {
 
 fn parse_committed_ledger() -> Result<Ledger, serde_json::Error> {
     serde_json::from_str(include_str!("../docs/contracts/evidence-ledger.json"))
+}
+
+#[test]
+fn section_subject_rejects_unknown_fields() {
+    let extra = r#"{"path":"p","section":"s","extra":0}"#;
+    assert!(
+        serde_json::from_str::<Subject>(extra).is_err(),
+        "a section subject must reject extra fields"
+    );
 }
 
 #[test]

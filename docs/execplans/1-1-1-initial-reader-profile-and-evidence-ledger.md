@@ -5,7 +5,7 @@ This ExecPlan (execution plan) is a living document. The sections `Constraints`,
 `Outcomes & retrospective`, `Conformance basis`, and `Verification plan` must
 be kept up to date as work proceeds.
 
-Status: COMPLETE (EP-M1 to EP-M3 delivered, D20 repairs 2026-12-21)
+Status: COMPLETE (EP-M1 to EP-M3 delivered, D21 repairs 2026-12-21)
 
 Branch: `1-1-1-initial-reader-profile-and-evidence-ledger`
 
@@ -242,6 +242,11 @@ ledger, and the scope was cut before approval. The only earlier plan,
     status subsets are checked exhaustively without a new dependency. The
     `evidence_ledger` target passes 42 tests; the tolerance and D7 amendment
     are recorded under D18.
+
+- [x] (2026-12-21) D19 reopened the budget and corrected E-J33. D20
+  resolved the budget with owner approval and consolidated section and status
+  checks. D21 closed the nested subject schema gap. All 42 current tests
+  passed, including 33 seeded faults.
 
 ## Surprises & discoveries
 
@@ -553,7 +558,7 @@ ledger, and the scope was cut before approval. The only earlier plan,
   `tests/evidence_ledger.rs` define the typed model, status rule, fixtures and
   cases. Another 398 in `tests/evidence_ledger/checks.rs` check the six
   invariants and inject faults. Removing the 14-line stub leaves 691 net lines,
-  140 above D16 and 10 below the new ceiling.
+  141 above D16 and 9 below the new ceiling.
   - One handwritten table covers all 32 subsets, replacing both the eight
     overlapping examples and an oracle that repeated the implementation.
     Six section cases share one document. Empty and 41-character revisions
@@ -563,10 +568,34 @@ ledger, and the scope was cut before approval. The only earlier plan,
     narrow scan of ATX headings and fenced examples in the cited documents.
     No general parser, new dependency, production API or extra target was
     added.
-  - All 41 ledger tests passed, including 33 seeded faults. Substituting
+  - At `2c42e16` all 41 ledger tests passed, including 33 seeded faults.
+    Substituting
     `text.contains(title)` failed the prefix, body and fenced cases.
 
+- D21. On 2026-12-21 the implementation agent reconciled D17 with D7.
+  D17 counted whole invariants as checks. Each invariant contains distinct
+  predicates that can fail independently. For example, a 39-character revision
+  exposes a missing lower bound, a 41-character one exposes a missing upper
+  bound and an empty one exposes acceptance of blank input. Each case injects
+  one fault per check and asserts the required diagnostic without comparing
+  complete violation sets. One short status table replaces the two earlier
+  oracles. This implements D7 within its original scope without relying on D18
+  as owner authorization. The nested section subject now uses the same Serde
+  unknown-field rule as the enclosing evidence. The extra-field test failed
+  before the attribute change and passed afterwards.
+
 ## Outcomes & retrospective
+
+### D19 through D21 outcome
+
+D20 used 691 net lines. D21 spent the remaining nine on the regression test and
+reused Serde for validation. The final count against `7733f3e` is 316 plus 398
+minus 14, exactly 700 net test lines. The other totals are 14 of 14 files, 7 of
+20 configuration lines and 1,147 of 1,300 documentation lines.
+`cargo nextest run --test evidence_ledger` passed 42 tests with none skipped.
+These comprise 33 seeded faults, six section cases, one schema rejection, one
+status table and one committed-ledger check. Earlier counts describe the named
+revisions at the time.
 
 ### `EP-M1` outcome
 
@@ -838,16 +867,15 @@ There is no lemma beyond these.
 - Obligation: each check detects its fault.
   Method: a parameterized `rstest` table of seeded faults applied to the
   committed ledger, with exact diagnostic messages for each invariant branch.
-  Rationale: a check that cannot fail proves nothing. Domain: 31 faults
+  Rationale: a check that cannot fail proves nothing. Domain: 33 faults
   covering dangling references, pins, basis rules, coverage, gaps, status,
   section and decision-log resolution, profile scoping, and duplicates.
   Artefact: `tests/evidence_ledger.rs`, test `seeded_fault_is_reported`;
-  `tests/evidence_ledger/checks.rs` holds the checks. Evidence: 31 cases pass.
-  A synthetic-document test, `decision_item_outside_log_is_rejected`, also
-  proves that a decision item outside the decision-log heading is rejected. Red
-  first: against checks that return nothing, the cases fail. Non-vacuity: each
-  case asserts, with a `googletest` matcher, that a reported problem names the
-  altered identifier.
+  `tests/evidence_ledger/checks.rs` holds the checks. Evidence: 33 cases pass.
+  The fixture in `sections_resolve_only_in_context` also proves that a decision
+  item outside the decision-log heading is rejected. Red first: against checks
+  that return nothing, the cases fail. Non-vacuity: each case asserts, with a
+  `googletest` matcher, that a reported problem names the altered identifier.
 
 No test closes these gaps: whether a statement is true; whether a citation
 supports it; whether a pin changed without a new profile identifier; whether
@@ -860,9 +888,8 @@ amended by D18). Verus is warranted for properties over unbounded domains, such
 as merge convergence for any number of entries; that is design obligation V2
 and belongs to roadmap task 2.1.2. The invariants are finite checks of one
 file. The status rule is a three-way ranking over the 32 subsets of five claim
-classes: a short table records representative precedence rows, and an
-exhaustive check enumerates every subset without a generator or a new
-dependency (D18). A proof would restate the rule, and a model checker would
+classes. One short table lists every subset without a generator or a new
+dependency (D20). A proof would restate the rule, and a model checker would
 explore the same finite domain at higher cost.
 
 No proof tooling is added, and no proof command is an acceptance criterion. If
@@ -996,12 +1023,17 @@ Nothing here has a consumer, and no compatibility layer is introduced.
 
 ## Concrete steps
 
+The EP-M2 red and green commands below record the original eight-case
+`status_is_the_worst_class` test and six initial faults. For current status
+coverage run
+`cargo nextest run --test evidence_ledger every_status_subset_is_derived`.
+
 Run from the repository root with `set -o pipefail`. Logs go to
 `/tmp/<action>-murder-1-1-1-initial-reader-profile-and-evidence-ledger.out`.
 
 ```plaintext
 EP-M1  jq empty docs/contracts/evidence-ledger.json            -> exit 0
-EP-M2  Red:   cargo nextest run --test evidence_ledger every_status_subset_is_derived
+EP-M2  Red:   cargo nextest run --test evidence_ledger status_is_the_worst_class
               -> gap and assumption rows fail
        Green: same command -> all rows pass
        Red:   cargo nextest run --test evidence_ledger seeded_fault_is_reported
