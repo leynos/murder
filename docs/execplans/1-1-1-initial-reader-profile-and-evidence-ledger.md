@@ -603,6 +603,13 @@ ledger, and the scope was cut before approval. The only earlier plan,
   It resolves D17 and D22 without changing the implementation or increasing the
   budget.
 
+- D24. Formal review on 2026-12-21 corrected the description of the existing
+  E-J17 observations in `CL-DELTA-EXPORT`. The pinned data model (lines
+  886–910) distinguishes key notation from value serialization. No evidence,
+  pin or profile membership changed. The contents index now links this plan. H1
+  reads each package from the ledger and returned all three pinned versions and
+  licences. The new index row raises the documentation count to 1,148.
+
 ## Outcomes & retrospective
 
 ### D19 through D21 outcome
@@ -1092,7 +1099,11 @@ version and licence. The first command must print the pinned identifier.
 ```sh
 pin="$(jq -r '.pins[] | select(.role == "lody-docs") | .revision' docs/contracts/evidence-ledger.json)"
 /usr/bin/gh api "repos/leynos/lody-docs/commits/$pin" --jq .sha
-curl -fsS "https://registry.npmjs.org/$name/$version" | jq -r '.version, (.license // "not-published")'
+jq -r '.pins[] | select(.kind == "npm-package") | [.name, .version] | @tsv' docs/contracts/evidence-ledger.json |
+while read -r name version; do
+  curl -fsS "https://registry.npmjs.org/$name/$version" |
+    jq -r '[.name, .version, (.license // "not-published")] | @tsv'
+done
 ```
 
 Nothing is checked against Lody's own files and no archive is downloaded. The

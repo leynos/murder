@@ -634,7 +634,7 @@
         "lody-flock-0.5.0-authoring-unqualified"
       ],
       "class": "known-rule",
-      "statement": "An exporter writes one record per current winner in ascending key-text order with JSON string escaping; integer key parts are written exactly and other numbers in the package's JavaScript number text forms, with some float keys losing precision through the round trip.",
+      "statement": "An exporter writes one record per current winner in ascending key-text order with JSON string escaping; integer key parts use exact decimal digits. For floating-point key parts Flock uses positional notation for fractional magnitudes from 1e-5 upwards and scientific notation below 1e-5 or at magnitudes of at least 2^63, with lowercase e and an explicit exponent sign. E-J17 shows [0.00001], [1e-6] and [1e+19]. These member names use Flock key formatting, distinct from JavaScript JSON value formatting, which writes 0.000001 for 1e-6. Some float keys lose precision on reimport.",
       "evidence": [
         "E-J17",
         "E-J20",
