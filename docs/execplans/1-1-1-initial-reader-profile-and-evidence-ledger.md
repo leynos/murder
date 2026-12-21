@@ -5,7 +5,7 @@ This ExecPlan (execution plan) is a living document. The sections `Constraints`,
 `Outcomes & retrospective`, `Conformance basis`, and `Verification plan` must
 be kept up to date as work proceeds.
 
-Status: COMPLETE (EP-M1 to EP-M3 delivered, D21 repairs 2026-12-21)
+Status: APPROVED (EP-M1 to EP-M3 delivered, D22 scope decision pending)
 
 Branch: `1-1-1-initial-reader-profile-and-evidence-ledger`
 
@@ -247,6 +247,9 @@ ledger, and the scope was cut before approval. The only earlier plan,
   resolved the budget with owner approval and consolidated section and status
   checks. D21 closed the nested subject schema gap. All 42 current tests
   passed, including 33 seeded faults.
+
+- [ ] (2026-12-21) D22 corrected the status cross-reference. Confirm the
+  scope of the seeded faults before final assessment.
 
 ## Surprises & discoveries
 
@@ -583,6 +586,15 @@ ledger, and the scope was cut before approval. The only earlier plan,
   as owner authorization. The nested section subject now uses the same Serde
   unknown-field rule as the enclosing evidence. The extra-field test failed
   before the attribute change and passed afterwards.
+
+- D22. On 2026-12-21 assessment 7909498564 identified a conflict with
+  the verification plan at `954a079`. That plan specified one seeded fault per
+  invariant. D21 explained the value of independent predicates but incorrectly
+  treated that rationale as resolving authorization. D16 permitted additional
+  faults and D20 settled the 700-line ceiling. Owner confirmation of the
+  subsequent expansion to 33 faults and a single 32-subset table remains
+  pending. The profile now points to Table 2 for capability statuses. Table 1
+  defines claim classes.
 
 ## Outcomes & retrospective
 

@@ -37,7 +37,7 @@ one element and one or both profiles, and cites evidence items. The elements are
 A **capability** names an operation or outcome a consumer may need and lists
 the elements it depends on. Its required claims are every claim of those
 elements that applies to its profile and whose class is not `unsupported`. Its
-status is derived from their classes by the rule in Table 1.
+status is derived from their classes by the rule in Table 2.
 
 | Class           | Meaning                                                                                                 |
 | --------------- | ------------------------------------------------------------------------------------------------------- |
