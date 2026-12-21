@@ -147,64 +147,48 @@ fn assert_ledger_is_populated(l: &Ledger) {
     assert!(blocked, "ledger should hold a blocked capability");
 }
 
-#[rstest]
-#[case::no_claims(&[], None)]
-#[case::known_rule(&[KnownRule], Some(CapabilityStatus::RulesRecorded))]
-#[case::murder_policy(&[MurderPolicy], Some(CapabilityStatus::RulesRecorded))]
-#[case::unsupported_only(&[Unsupported], None)]
-#[case::assumption(&[Assumption], Some(CapabilityStatus::AssumptionDependent))]
-#[case::open_gap(&[OpenGap], Some(CapabilityStatus::Blocked))]
-#[case::assumption_with_known_rule(&[KnownRule, Assumption], Some(CapabilityStatus::AssumptionDependent))]
-#[case::open_gap_mixed_with_others(&[KnownRule, Assumption, OpenGap], Some(CapabilityStatus::Blocked))]
-fn status_is_the_worst_class(
-    #[case] classes: &[ClaimClass],
-    #[case] expected: Option<CapabilityStatus>,
-) {
-    assert_eq!(
-        derive_status(classes),
-        expected,
-        "status for {classes:?} should be {expected:?}"
-    );
-}
-
 #[test]
 fn every_status_subset_is_derived() {
+    const R: Option<CapabilityStatus> = Some(CapabilityStatus::RulesRecorded);
+    const A: Option<CapabilityStatus> = Some(CapabilityStatus::AssumptionDependent);
+    const B: Option<CapabilityStatus> = Some(CapabilityStatus::Blocked);
+    let expected = [
+        None, R, A, A, B, B, B, B, None, R, A, A, B, B, B, B, R, R, A, A, B, B, B, B, R, R, A, A,
+        B, B, B, B,
+    ];
     let classes = [KnownRule, Assumption, OpenGap, Unsupported, MurderPolicy];
-    for mask in 0u8..(1u8 << classes.len()) {
+    // Bit n of mask selects classes[n]; entries list masks 0 through 31.
+    for (mask, want) in expected.into_iter().enumerate() {
         let subset: Vec<ClaimClass> = classes
             .iter()
             .enumerate()
-            .filter(|(bit, _)| mask & (1u8 << bit) != 0)
+            .filter(|(bit, _)| mask & (1usize << bit) != 0)
             .map(|(_, class)| *class)
             .collect();
-        let has = |class| subset.contains(&class);
-        let expected = if has(OpenGap) {
-            Some(CapabilityStatus::Blocked)
-        } else if has(Assumption) {
-            Some(CapabilityStatus::AssumptionDependent)
-        } else if has(KnownRule) || has(MurderPolicy) {
-            Some(CapabilityStatus::RulesRecorded)
-        } else {
-            None
-        };
         assert_eq!(
             derive_status(&subset),
-            expected,
-            "status for {subset:?} should be {expected:?}"
+            want,
+            "status for {subset:?} should be {want:?}"
         );
     }
 }
 
-#[test]
-fn decision_item_outside_log_is_rejected() {
-    let doc = "## Decision log\n\n- D4. Inside.\n\n## Outcomes\n\n- D9. Outside.\n";
-    assert!(
-        checks::section_in(doc, "Decision log D4"),
-        "an item in the decision log should resolve"
+#[rstest]
+#[case::inside("Decision log D4", true)]
+#[case::outside("Decision log D9", false)]
+#[case::exact("§1. Purpose and outcomes", true)]
+#[case::prefix("§1. Purpose", false)]
+#[case::body("§Body only", false)]
+#[case::fenced("§Example", false)]
+fn sections_resolve_only_in_context(#[case] section: &str, #[case] expected: bool) {
+    let doc = concat!(
+        "Body only\n\n```text\n## Example\n```\n\n## 1. Purpose and outcomes\n",
+        "## Decision log\n\n- D4. Inside.\n\n## Outcomes\n\n- D9. Outside.\n",
     );
-    assert!(
-        !checks::section_in(doc, "Decision log D9"),
-        "an item outside the decision log should not resolve"
+    assert_eq!(
+        checks::section_in(doc, section),
+        expected,
+        "resolution of {section}"
     );
 }
 
@@ -245,6 +229,8 @@ enum Fault {
 #[case::missing_section(Fault::BadSection("M-1", "§99. Missing"), &["evidence M-1: bad section docs/murder-design.md"])]
 #[case::missing_decision(Fault::BadSection("M-PLAN-D4", "Decision log D999"), &["evidence M-PLAN-D4: bad section docs/execplans/1-1-1-initial-reader-profile-and-evidence-ledger.md"])]
 #[case::short_git_revision(Fault::GitRevision('a', 39), &["pin lody: wrong shape for git-revision"])]
+#[case::long_git_revision(Fault::GitRevision('a', 41), &["pin lody: wrong shape for git-revision"])]
+#[case::empty_git_revision(Fault::GitRevision('a', 0), &["pin lody: wrong shape for git-revision"])]
 #[case::uppercase_git_revision(Fault::GitRevision('A', 40), &["pin lody: wrong shape for git-revision"])]
 #[case::non_hex_git_revision(Fault::GitRevision('g', 40), &["pin lody: wrong shape for git-revision"])]
 #[case::blank_package_version(Fault::BlankPackageVersion, &["pin flock: wrong shape for npm-package"])]

@@ -5,7 +5,7 @@ This ExecPlan (execution plan) is a living document. The sections `Constraints`,
 `Outcomes & retrospective`, `Conformance basis`, and `Verification plan` must
 be kept up to date as work proceeds.
 
-Status: APPROVED (EP-M1 to EP-M3 delivered, D19 awaiting owner direction)
+Status: COMPLETE (EP-M1 to EP-M3 delivered, D20 repairs 2026-12-21)
 
 Branch: `1-1-1-initial-reader-profile-and-evidence-ledger`
 
@@ -125,7 +125,7 @@ git diff --numstat origin/main...HEAD -- . ":(exclude)$plan" | awk '
 
 - Files: more than 14 changed non-ExecPlan files.
 - Code: more than 700 net lines (raised from 450 to 550 by the owner on
-  2026-12-19, D16, and to 700 under D18).
+  2026-12-19, D16, and to 700 by owner exception D20).
 - Configuration: more than 20 net lines.
 - Documentation: more than 1,300 net lines.
 - Interface: any change under `src/`, or any new public item.
@@ -546,6 +546,26 @@ ledger, and the scope was cut before approval. The only earlier plan,
   to the E-J33 samples and illustrates the later-time rule from pinned
   `replication.md` lines 755–770.
 
+- D20. On 2026-12-21 the owner authorized a ceiling of 700 net test lines.
+  This resolves D19. The implementation retains D7's single test target and
+  uses the D18 expanded fault coverage within that budget. The exception
+  changes only the code ceiling. Against `7733f3e`, 307 lines in
+  `tests/evidence_ledger.rs` define the typed model, status rule, fixtures and
+  cases. Another 398 in `tests/evidence_ledger/checks.rs` check the six
+  invariants and inject faults. Removing the 14-line stub leaves 691 net lines,
+  140 above D16 and 10 below the new ceiling.
+  - One handwritten table covers all 32 subsets, replacing both the eight
+    overlapping examples and an oracle that repeated the implementation.
+    Six section cases share one document. Empty and 41-character revisions
+    reuse the existing fault constructor and checker.
+  - Serde handles decoding and `rstest` supplies the cases. The approved
+    dependencies have no Markdown reader. Both section lookups share a
+    narrow scan of ATX headings and fenced examples in the cited documents.
+    No general parser, new dependency, production API or extra target was
+    added.
+  - All 41 ledger tests passed, including 33 seeded faults. Substituting
+    `text.contains(title)` failed the prefix, body and fenced cases.
+
 ## Outcomes & retrospective
 
 ### `EP-M1` outcome
@@ -812,15 +832,9 @@ There is no lemma beyond these.
   kinds, at least one claim in each class, and at least one `blocked`
   capability, so an empty or trivial ledger cannot pass.
 - Obligation: the status rule.
-  Method: a parameterized `rstest` table plus an exhaustive subset loop.
-  Rationale: the table states each rank and precedence in named cases, and the
-  loop covers the full finite domain. Domain: all 32 subsets of the five claim
-  classes, with named rows for each rank and precedence. Artefacts:
-  `tests/evidence_ledger.rs`, tests `status_is_the_worst_class` and
-  `every_status_subset_is_derived`. Evidence: both tests pass. Red first:
-  against a function that always returns `rules-recorded`, the gap and
-  assumption rows fail. Non-vacuity: every status appears as an expected value,
-  written by hand.
+  The test `every_status_subset_is_derived` in `tests/evidence_ledger.rs`
+  checks all 32 subsets against the independent table described in D20. Each
+  possible outcome appears in the table.
 - Obligation: each check detects its fault.
   Method: a parameterized `rstest` table of seeded faults applied to the
   committed ledger, with exact diagnostic messages for each invariant branch.
@@ -987,7 +1001,7 @@ Run from the repository root with `set -o pipefail`. Logs go to
 
 ```plaintext
 EP-M1  jq empty docs/contracts/evidence-ledger.json            -> exit 0
-EP-M2  Red:   cargo nextest run --test evidence_ledger status_is_the_worst_class
+EP-M2  Red:   cargo nextest run --test evidence_ledger every_status_subset_is_derived
               -> gap and assumption rows fail
        Green: same command -> all rows pass
        Red:   cargo nextest run --test evidence_ledger seeded_fault_is_reported

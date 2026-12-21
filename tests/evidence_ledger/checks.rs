@@ -130,31 +130,50 @@ fn section_exists(path: &str, section: &str) -> bool {
 /// Returns whether a section reference resolves in the supplied document.
 pub(super) fn section_in(text: &str, section: &str) -> bool {
     let wanted = section.trim();
-    wanted.strip_prefix("Decision log ").map_or_else(
-        || is_heading(text, wanted.trim_start_matches('§').trim()),
-        |id| decision_item_in_log(text, &format!("- {id}.")),
-    )
-}
-
-fn is_heading(text: &str, title: &str) -> bool {
-    !title.is_empty()
-        && text.lines().any(|raw| {
-            let trimmed = raw.trim();
-            trimmed.starts_with('#') && trimmed.trim_start_matches('#').trim() == title
-        })
-}
-
-fn decision_item_in_log(text: &str, item: &str) -> bool {
+    let item = wanted
+        .strip_prefix("Decision log ")
+        .map(|id| format!("- {id}."));
+    let title = wanted.trim_start_matches('§').trim();
     let mut in_log = false;
-    for raw in text.lines() {
-        let trimmed = raw.trim();
-        if trimmed.starts_with('#') {
-            in_log = trimmed.trim_start_matches('#').trim() == "Decision log";
-        } else if in_log && trimmed.starts_with(item) {
+    for line in prose_lines(text) {
+        if let Some(heading) = heading_title(line) {
+            in_log = heading == "Decision log";
+            if item.is_none() && heading == title {
+                return true;
+            }
+        } else if in_log && item.as_ref().is_some_and(|prefix| line.starts_with(prefix)) {
             return true;
         }
     }
     false
+}
+
+// Only ATX headings in the referenced documents carry section titles.
+fn heading_title(line: &str) -> Option<&str> {
+    let title = line.trim_start_matches('#');
+    let level = line.len() - title.len();
+    ((1..=6).contains(&level) && title.starts_with(char::is_whitespace)).then(|| title.trim())
+}
+
+// Ignore examples when resolving both headings and decision items.
+fn prose_lines(text: &str) -> impl Iterator<Item = &str> {
+    let mut fence = None;
+    text.lines().map(str::trim).filter(move |line| {
+        let marker = line.chars().next();
+        let rest = line.trim_start_matches(|c| Some(c) == marker);
+        let width = line.len() - rest.len();
+        if let Some((opening, minimum)) = fence {
+            let matches_fence = marker == opening && width >= minimum;
+            if matches_fence && rest.is_empty() {
+                fence = None;
+            }
+            return false;
+        }
+        if matches!(marker, Some('`' | '~')) && width >= 3 {
+            fence = Some((marker, width));
+        }
+        fence.is_none()
+    })
 }
 
 fn claim_refs(c: &Claim, profiles: &Ids, facts: &Ids) -> Vec<String> {
