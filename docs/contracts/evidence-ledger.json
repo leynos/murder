@@ -1,8 +1,8 @@
 {
   "ledgerVersion": 1,
   "profiles": [
-    {"id": "lody-flock-0.5.0-reader-candidate", "kind": "reader", "lifecycle": "candidate", "revision": 2},
-    {"id": "lody-flock-0.5.0-authoring-unqualified", "kind": "authoring", "lifecycle": "candidate", "revision": 2}
+    {"id": "lody-flock-0.5.0-reader-candidate", "kind": "reader", "lifecycle": "candidate", "revision": 3},
+    {"id": "lody-flock-0.5.0-authoring-unqualified", "kind": "authoring", "lifecycle": "candidate", "revision": 3}
   ],
   "pins": [
     {"role": "lody", "kind": "git-revision", "name": "LodyAI/Lody", "revision": "61bd9701a5ed6899a9f42787df682acfc3fd7d4b", "licence": "Apache-2.0", "retrieved": "2026-12-18"},
@@ -91,6 +91,7 @@
     {"id": "E-J32", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j32", "upstreamId": "E-J32", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
     {"id": "E-J33", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j33", "upstreamId": "E-J33", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
     {"id": "E-J34", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j34", "upstreamId": "E-J34", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J35", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j35", "upstreamId": "E-J35", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
     {"id": "E-V1", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-v1", "upstreamId": "E-V1", "basis": "upstream-declared", "sourceKind": "type-declaration"},
     {"id": "E-V2", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-v2", "upstreamId": "E-V2", "basis": "upstream-declared", "sourceKind": "type-declaration"},
     {"id": "E-V4", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-v4", "upstreamId": "E-V4", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
@@ -634,9 +635,10 @@
         "lody-flock-0.5.0-authoring-unqualified"
       ],
       "class": "known-rule",
-      "statement": "An exporter writes one record per current winner in ascending key-text order with JSON string escaping; integer key parts use exact decimal digits. For floating-point key parts Flock uses positional notation for fractional magnitudes from 1e-5 upwards and scientific notation below 1e-5 or at magnitudes of at least 2^63, with lowercase e and an explicit exponent sign. E-J17 shows [0.00001], [1e-6] and [1e+19]. These member names use Flock key formatting, distinct from JavaScript JSON value formatting, which writes 0.000001 for 1e-6. Some float keys lose precision on reimport.",
+      "statement": "An exporter writes one record per current winner in ascending key-text order with JSON string escaping; integer key parts use exact decimal digits. For floating-point key parts E-J17 records positional [0.00001] and exponent forms [1e-6] and [1e+19]. In E-J35 the same input produced 1e-6 in the key and 0.000001 as the JSON value, whereas 0.00001 appeared unchanged in both positions. Some float keys lose precision on reimport.",
       "evidence": [
         "E-J17",
+        "E-J35",
         "E-J20",
         "E-J21",
         "E-J30",

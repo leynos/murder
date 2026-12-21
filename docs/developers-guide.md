@@ -148,9 +148,9 @@ Each profile carries a lifecycle, `candidate` or `frozen`, and a revision
 number. While a profile is a candidate, claims may be reclassified as evidence
 arrives, raising the revision. Pins never change under an existing profile
 identifier. Once a profile is frozen, any change to a rule requires a new
-profile identifier. Both initial profiles are candidates at revision 2, raised
-from revision 1 when the post-assessment repair reclassified and added claims
-and evidence labels.
+profile identifier. Both initial profiles are candidates at revision 3.
+Revision 2 updated claim classifications and evidence labels. Revision 3
+records E-J35 for key and value formatting.
 
 ### Consistency checks
 

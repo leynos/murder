@@ -610,6 +610,14 @@ ledger, and the scope was cut before approval. The only earlier plan,
   reads each package from the ledger and returned all three pinned versions and
   licences. The new index row raises the documentation count to 1,148.
 
+- D25. Assessment 7913253222 identified that E-J17 illustrates individual
+  keys. The ledger now limits the floating-point statement to observed forms
+  and cites E-J35 for the paired key and value observation. The general
+  thresholds remain in the pinned data model. Both profiles include
+  `CL-DELTA-EXPORT` and advance to revision 3 with the additional evidence.
+  Pins, classes and capability statuses stay unchanged. The ledger holds 111
+  evidence items, including 89 from the pinned index.
+
 ## Outcomes & retrospective
 
 ### D19 through D21 outcome
@@ -946,7 +954,8 @@ Leave `docs/execplans/define-native-flock-design.md` alone; it is historical.
 
 Run host check H1. Write `docs/contracts/evidence-ledger.json` with
 `ledgerVersion` 1 and two profiles, both `candidate` at revision 1 (both rose
-to revision 2 in the D16 repair): `lody-flock-0.5.0-reader-candidate` and
+to revision 2 in D16 and revision 3 in D25):
+`lody-flock-0.5.0-reader-candidate` and
 `lody-flock-0.5.0-authoring-unqualified`.
 
 Record the five pins from `Artefacts and notes`. Record one evidence item for
