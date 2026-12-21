@@ -1,7 +1,7 @@
 {
   "ledgerVersion": 1,
   "profiles": [
-    {"id": "lody-flock-0.5.0-reader-candidate", "kind": "reader", "lifecycle": "candidate", "revision": 3},
+    {"id": "lody-flock-0.5.0-reader-candidate", "kind": "reader", "lifecycle": "candidate", "revision": 2},
     {"id": "lody-flock-0.5.0-authoring-unqualified", "kind": "authoring", "lifecycle": "candidate", "revision": 3}
   ],
   "pins": [

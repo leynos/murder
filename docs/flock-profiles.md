@@ -3,7 +3,7 @@
 ## Status and scope
 
 Candidate, 2026-12-21. This document explains the two initial Flock profile
-identifiers at revision 3 and how to read them. The
+identifiers, their revisions and how to read them. The
 [evidence ledger](contracts/evidence-ledger.json) is the normative record of
 pins, evidence, claims, and capabilities; this narrative does not repeat its
 rows.
@@ -60,13 +60,13 @@ _Table 2: Capability statuses, in order of precedence._
 ## Lifecycle
 
 Each profile carries a lifecycle, `candidate` or `frozen`, and a revision
-number. Both initial profiles are `candidate` at revision 3. Revision 2 updated
-claim classifications and evidence labels. Revision 3 cites E-J35 for the
-observed difference between floating-point keys and JSON values. While a
-profile is candidate, claims may be reclassified as evidence arrives, raising
-the revision. Once frozen, any change to a rule requires a new profile
-identifier. Pins never change under an existing identifier. Roadmap task 1.1.2
-may amend the candidate ledger before either profile freezes.
+number. The reader remains at revision 2. Only the authoring profile advances
+to revision 3 because only it includes `CL-DELTA-EXPORT`, whose key and value
+formatting examples now cite E-J35. While a profile is candidate, claims may be
+reclassified as evidence arrives, raising the revision. Once frozen, any change
+to a rule requires a new profile identifier. Pins never change under an
+existing identifier. Roadmap task 1.1.2 may amend the candidate ledger before
+either profile freezes.
 
 ## Reader profile
 
