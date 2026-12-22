@@ -1,0 +1,871 @@
+{
+  "ledgerVersion": 1,
+  "profiles": [
+    {"id": "lody-flock-0.5.0-reader-candidate", "kind": "reader", "lifecycle": "candidate", "revision": 2},
+    {"id": "lody-flock-0.5.0-authoring-unqualified", "kind": "authoring", "lifecycle": "candidate", "revision": 3}
+  ],
+  "pins": [
+    {"role": "lody", "kind": "git-revision", "name": "LodyAI/Lody", "revision": "61bd9701a5ed6899a9f42787df682acfc3fd7d4b", "licence": "Apache-2.0", "retrieved": "2026-12-18"},
+    {"role": "lody-docs", "kind": "git-revision", "name": "leynos/lody-docs", "revision": "66137e4c613eadd3f290dd5fea9829826f74a3e5", "licence": "not-published", "retrieved": "2026-12-18"},
+    {"role": "flock", "kind": "npm-package", "name": "@loro-dev/flock-wasm", "version": "0.5.0", "licence": "AGPL-3.0-only", "retrieved": "2026-12-18"},
+    {"role": "loro-repo", "kind": "npm-package", "name": "loro-repo", "version": "0.25.0", "licence": "MIT", "retrieved": "2026-12-18"},
+    {"role": "streams-adapter", "kind": "npm-package", "name": "@loro-dev/streams-crdt", "version": "0.20.0", "modulePath": "dist/flock.js", "licence": "MIT", "retrieved": "2026-12-18"}
+  ],
+  "evidence": [
+    {"id": "E-U0", "subject": "lody", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-u0", "upstreamId": "E-U0", "basis": "upstream-read", "sourceKind": "implementation-source"},
+    {"id": "E-U1", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-u1", "upstreamId": "E-U1", "basis": "upstream-checked", "sourceKind": "documentation"},
+    {"id": "E-U2", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-u2", "upstreamId": "E-U2", "basis": "upstream-checked", "sourceKind": "documentation"},
+    {"id": "E-U4", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-u4", "upstreamId": "E-U4", "basis": "upstream-checked", "sourceKind": "documentation"},
+    {"id": "E-U6", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-u6", "upstreamId": "E-U6", "basis": "upstream-checked", "sourceKind": "documentation"},
+    {"id": "E-U14", "subject": "streams-adapter", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-u14", "upstreamId": "E-U14", "basis": "upstream-read", "sourceKind": "implementation-source"},
+    {"id": "E-K1", "subject": "lody", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-k1", "upstreamId": "E-K1", "basis": "upstream-read", "sourceKind": "implementation-source"},
+    {"id": "E-K13", "subject": "lody", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-k13", "upstreamId": "E-K13", "basis": "upstream-checked", "sourceKind": "implementation-source"},
+    {"id": "E-T4", "subject": "lody", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-t4", "upstreamId": "E-T4", "basis": "upstream-read", "sourceKind": "documentation"},
+    {"id": "E-T14", "subject": "lody", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-t14", "upstreamId": "E-T14", "basis": "upstream-read", "sourceKind": "implementation-source"},
+    {"id": "E-T15", "subject": "lody", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-t15", "upstreamId": "E-T15", "basis": "upstream-read", "sourceKind": "implementation-source"},
+    {"id": "E-W6", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-w6", "upstreamId": "E-W6", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-W9", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-w9", "upstreamId": "E-W9", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-W11", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-w11", "upstreamId": "E-W11", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-W13", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-w13", "upstreamId": "E-W13", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-W15", "subject": "lody", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-w15", "upstreamId": "E-W15", "basis": "upstream-read", "sourceKind": "implementation-source"},
+    {"id": "E-F10", "subject": "streams-adapter", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-f10", "upstreamId": "E-F10", "basis": "upstream-documented", "sourceKind": "documentation"},
+    {"id": "E-F17", "subject": "streams-adapter", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-f17", "upstreamId": "E-F17", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-F21", "subject": "streams-adapter", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-f21", "upstreamId": "E-F21", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-CL3", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-cl3", "upstreamId": "E-CL3", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-CL4", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-cl4", "upstreamId": "E-CL4", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-CL6", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-cl6", "upstreamId": "E-CL6", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-CL8", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-cl8", "upstreamId": "E-CL8", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-CL9", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-cl9", "upstreamId": "E-CL9", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-CL10", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-cl10", "upstreamId": "E-CL10", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-CL11", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-cl11", "upstreamId": "E-CL11", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-CL12", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-cl12", "upstreamId": "E-CL12", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-CL15", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-cl15", "upstreamId": "E-CL15", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-SF5", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-sf5", "upstreamId": "E-SF5", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-SF6", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-sf6", "upstreamId": "E-SF6", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-SF7", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-sf7", "upstreamId": "E-SF7", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-SF8", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-sf8", "upstreamId": "E-SF8", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-SF9", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-sf9", "upstreamId": "E-SF9", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-SF10", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-sf10", "upstreamId": "E-SF10", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-SF12", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-sf12", "upstreamId": "E-SF12", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-SF13", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-sf13", "upstreamId": "E-SF13", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-SF15", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-sf15", "upstreamId": "E-SF15", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-SF17", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-sf17", "upstreamId": "E-SF17", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-SF19", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-sf19", "upstreamId": "E-SF19", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-SF21", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-sf21", "upstreamId": "E-SF21", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-SF23", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-sf23", "upstreamId": "E-SF23", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-SF27", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-sf27", "upstreamId": "E-SF27", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-SF29", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-sf29", "upstreamId": "E-SF29", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-TK3", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-tk3", "upstreamId": "E-TK3", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-TK4", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-tk4", "upstreamId": "E-TK4", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-TK5", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-tk5", "upstreamId": "E-TK5", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-TK6", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-tk6", "upstreamId": "E-TK6", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-TK8", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-tk8", "upstreamId": "E-TK8", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-TK10", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-tk10", "upstreamId": "E-TK10", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-TK11", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-tk11", "upstreamId": "E-TK11", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-TK14", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-tk14", "upstreamId": "E-TK14", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J1", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j1", "upstreamId": "E-J1", "basis": "upstream-declared", "sourceKind": "type-declaration"},
+    {"id": "E-J4", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j4", "upstreamId": "E-J4", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J6", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j6", "upstreamId": "E-J6", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J7", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j7", "upstreamId": "E-J7", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J8", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j8", "upstreamId": "E-J8", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J9", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j9", "upstreamId": "E-J9", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J10", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j10", "upstreamId": "E-J10", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J11", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j11", "upstreamId": "E-J11", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J12", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j12", "upstreamId": "E-J12", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J13", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j13", "upstreamId": "E-J13", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J15", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j15", "upstreamId": "E-J15", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J16", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j16", "upstreamId": "E-J16", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J17", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j17", "upstreamId": "E-J17", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J18", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j18", "upstreamId": "E-J18", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J19", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j19", "upstreamId": "E-J19", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J20", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j20", "upstreamId": "E-J20", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J21", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j21", "upstreamId": "E-J21", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J22", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j22", "upstreamId": "E-J22", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J23", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j23", "upstreamId": "E-J23", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J24", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j24", "upstreamId": "E-J24", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J25", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j25", "upstreamId": "E-J25", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J27", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j27", "upstreamId": "E-J27", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J28", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j28", "upstreamId": "E-J28", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J30", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j30", "upstreamId": "E-J30", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J31", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j31", "upstreamId": "E-J31", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J32", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j32", "upstreamId": "E-J32", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J33", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j33", "upstreamId": "E-J33", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J34", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j34", "upstreamId": "E-J34", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-J35", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-j35", "upstreamId": "E-J35", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-V1", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-v1", "upstreamId": "E-V1", "basis": "upstream-declared", "sourceKind": "type-declaration"},
+    {"id": "E-V2", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-v2", "upstreamId": "E-V2", "basis": "upstream-declared", "sourceKind": "type-declaration"},
+    {"id": "E-V4", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-v4", "upstreamId": "E-V4", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-V5", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-v5", "upstreamId": "E-V5", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-V7", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-v7", "upstreamId": "E-V7", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-V10", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-v10", "upstreamId": "E-V10", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-V11", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-v11", "upstreamId": "E-V11", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-V12", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-v12", "upstreamId": "E-V12", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "E-V8", "subject": "flock", "reporter": "lody-docs", "locator": "docs/flock-protocol/evidence.md#e-v8", "upstreamId": "E-V8", "basis": "upstream-observed", "sourceKind": "executed-behaviour"},
+    {"id": "M-1", "subject": {"path": "docs/murder-design.md", "section": "§1. Purpose and outcomes"}, "locator": "docs/murder-design.md §1. Purpose and outcomes", "basis": "murder-decision", "sourceKind": "murder-design"},
+    {"id": "M-2.1", "subject": {"path": "docs/murder-design.md", "section": "§2.1. Pinned baseline"}, "locator": "docs/murder-design.md §2.1. Pinned baseline", "basis": "murder-decision", "sourceKind": "murder-design"},
+    {"id": "M-2.2", "subject": {"path": "docs/murder-design.md", "section": "§2.2. Resolve gaps before claiming support"}, "locator": "docs/murder-design.md §2.2. Resolve gaps before claiming support", "basis": "murder-decision", "sourceKind": "murder-design"},
+    {"id": "M-3", "subject": {"path": "docs/murder-design.md", "section": "§3. Architecture and ownership"}, "locator": "docs/murder-design.md §3. Architecture and ownership", "basis": "murder-decision", "sourceKind": "murder-design"},
+    {"id": "M-4.1", "subject": {"path": "docs/murder-design.md", "section": "§4.1. Registers, keys, and versions"}, "locator": "docs/murder-design.md §4.1. Registers, keys, and versions", "basis": "murder-decision", "sourceKind": "murder-design"},
+    {"id": "M-4.2", "subject": {"path": "docs/murder-design.md", "section": "§4.2. Import, query, and change semantics"}, "locator": "docs/murder-design.md §4.2. Import, query, and change semantics", "basis": "murder-decision", "sourceKind": "murder-design"},
+    {"id": "M-5.1", "subject": {"path": "docs/murder-design.md", "section": "§5.1. Useful reader, explicit authority"}, "locator": "docs/murder-design.md §5.1. Useful reader, explicit authority", "basis": "murder-decision", "sourceKind": "murder-design"},
+    {"id": "M-5.2", "subject": {"path": "docs/murder-design.md", "section": "§5.2. Scope and completeness"}, "locator": "docs/murder-design.md §5.2. Scope and completeness", "basis": "murder-decision", "sourceKind": "murder-design"},
+    {"id": "M-7.1", "subject": {"path": "docs/murder-design.md", "section": "§7.1. Durable prepared mutations"}, "locator": "docs/murder-design.md §7.1. Durable prepared mutations", "basis": "murder-decision", "sourceKind": "murder-design"},
+    {"id": "M-7.2", "subject": {"path": "docs/murder-design.md", "section": "§7.2. Publication and retry"}, "locator": "docs/murder-design.md §7.2. Publication and retry", "basis": "murder-decision", "sourceKind": "murder-design"},
+    {"id": "M-11", "subject": {"path": "docs/murder-design.md", "section": "§11. Decisions and deferred scope"}, "locator": "docs/murder-design.md §11. Decisions and deferred scope", "basis": "murder-decision", "sourceKind": "murder-design"},
+    {"id": "M-ADR-1", "subject": {"path": "docs/adrs/adr-0001-native-flock-implementation.md", "section": "Decision outcome / proposed direction"}, "locator": "docs/adrs/adr-0001-native-flock-implementation.md Decision outcome / proposed direction", "basis": "murder-decision", "sourceKind": "murder-design"},
+    {"id": "M-ADR-2", "subject": {"path": "docs/adrs/adr-0002-host-owned-transport-and-authority.md", "section": "Decision outcome / proposed direction"}, "locator": "docs/adrs/adr-0002-host-owned-transport-and-authority.md Decision outcome / proposed direction", "basis": "murder-decision", "sourceKind": "murder-design"},
+    {"id": "M-RB-2", "subject": {"path": "docs/contracts/replica-boundary.md", "section": "§2. Read-only operations"}, "locator": "docs/contracts/replica-boundary.md §2. Read-only operations", "basis": "murder-decision", "sourceKind": "murder-design"},
+    {"id": "M-RB-5", "subject": {"path": "docs/contracts/replica-boundary.md", "section": "§5. Later authoring and publication"}, "locator": "docs/contracts/replica-boundary.md §5. Later authoring and publication", "basis": "murder-decision", "sourceKind": "murder-design"},
+    {"id": "M-PLAN-D4", "subject": {"path": "docs/execplans/1-1-1-initial-reader-profile-and-evidence-ledger.md", "section": "Decision log D4"}, "locator": "docs/execplans/1-1-1-initial-reader-profile-and-evidence-ledger.md Decision log D4", "basis": "murder-decision", "sourceKind": "murder-design"},
+    {"id": "M-PLAN-D11", "subject": {"path": "docs/execplans/1-1-1-initial-reader-profile-and-evidence-ledger.md", "section": "Decision log D11"}, "locator": "docs/execplans/1-1-1-initial-reader-profile-and-evidence-ledger.md Decision log D11", "basis": "murder-decision", "sourceKind": "murder-design"},
+    {"id": "E-REG-LODY", "subject": "lody", "locator": "https://api.github.com/repos/LodyAI/Lody", "basis": "registry-metadata", "sourceKind": "registry-metadata"},
+    {"id": "E-REG-LODY-DOCS", "subject": "lody-docs", "locator": "https://api.github.com/repos/leynos/lody-docs", "basis": "registry-metadata", "sourceKind": "registry-metadata"},
+    {"id": "E-REG-FLOCK", "subject": "flock", "locator": "https://registry.npmjs.org/@loro-dev/flock-wasm/0.5.0", "basis": "registry-metadata", "sourceKind": "registry-metadata"},
+    {"id": "E-REG-LORO-REPO", "subject": "loro-repo", "locator": "https://registry.npmjs.org/loro-repo/0.25.0", "basis": "registry-metadata", "sourceKind": "registry-metadata"},
+    {"id": "E-REG-STREAMS-ADAPTER", "subject": "streams-adapter", "locator": "https://registry.npmjs.org/@loro-dev/streams-crdt/0.20.0", "basis": "registry-metadata", "sourceKind": "registry-metadata"}
+  ],
+  "claims": [
+    {
+      "id": "CL-TUPLE-KEY",
+      "element": "tuple-key",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate",
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "known-rule",
+      "statement": "A key is an ordered tuple of zero or more parts, each a string, finite number or boolean; each part has a tagged sort-key encoding whose unsigned byte order agrees with the part-wise total order (strings by UTF-8 bytes, then integers, then floats, then false and true, a shorter prefix first).",
+      "evidence": [
+        "E-TK3",
+        "E-TK5",
+        "E-TK6"
+      ]
+    },
+    {
+      "id": "CL-TUPLE-PREFIX",
+      "element": "tuple-key",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate"
+      ],
+      "class": "known-rule",
+      "statement": "A prefix scan returns keys whose leading parts equal the prefix, excludes keys that merely share a byte prefix, and returns a deleted key as a row with no value.",
+      "evidence": [
+        "E-TK10"
+      ]
+    },
+    {
+      "id": "CL-TUPLE-NUMBERS",
+      "element": "tuple-key",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate",
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "known-rule",
+      "statement": "Integer key parts are exact across signed 64-bit values; other finite numbers are binary64 floats; number-token conversion has rounding errors, so some float keys change value through JSON export and import.",
+      "evidence": [
+        "E-TK14",
+        "E-J30",
+        "E-TK4"
+      ]
+    },
+    {
+      "id": "CL-TUPLE-TEXT",
+      "element": "tuple-key",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate",
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "known-rule",
+      "statement": "A JSON bundle names a key by the text of a JSON array; the text is unescaped and parsed as strict JSON, several spellings can name one key, and for duplicate member names the last member before clock comparison wins.",
+      "evidence": [
+        "E-J16",
+        "E-J24",
+        "E-J15",
+        "E-TK8"
+      ]
+    },
+    {
+      "id": "CL-CLOCK-ORDER",
+      "element": "clock",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate",
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "known-rule",
+      "statement": "A clock is (physicalTime, logicalCounter, peerId). Clocks compare by physicalTime, then logicalCounter as integers, then peerId by unsigned UTF-8 byte order; both numeric fields range from 0 to 2^63 - 1 and a peer identifier is a UTF-8 string of 0 to 127 bytes.",
+      "evidence": [
+        "E-J13",
+        "E-CL8",
+        "E-CL9",
+        "E-CL4",
+        "E-CL6"
+      ]
+    },
+    {
+      "id": "CL-CLOCK-TEXT",
+      "element": "clock",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate"
+      ],
+      "class": "known-rule",
+      "statement": "A JSON record states its clock as one text field physicalTime,logicalCounter,peerId; leading zeros and a leading plus are accepted and re-emitted canonically, and a malformed clock refuses the whole bundle.",
+      "evidence": [
+        "E-CL3",
+        "E-CL15"
+      ]
+    },
+    {
+      "id": "CL-CLOCK-LOCAL",
+      "element": "clock",
+      "profiles": [
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "known-rule",
+      "statement": "A local write takes its offered time from the explicit timestamp or the wall clock, taking its whole number part and capping it at 2^63 - 1, and outranks every stored entry: when that time is above the replica's highest physical time the clock is (time, 0, peer), otherwise (highest time, highest counter + 1, peer); at the greatest counter with no time advance the write fails and stores nothing.",
+      "evidence": [
+        "E-W13",
+        "E-CL12",
+        "E-W9",
+        "E-W11"
+      ]
+    },
+    {
+      "id": "CL-CLOCK-NOOP",
+      "element": "clock",
+      "profiles": [
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "known-rule",
+      "statement": "A local put of an equal value, or a delete of a missing or already deleted key, stores nothing and consumes no clock; at the counter limit, such a call offered at or below the highest time throws, still storing nothing.",
+      "evidence": [
+        "E-W6",
+        "E-W9"
+      ]
+    },
+    {
+      "id": "CL-CLOCK-LOCAL-ASSUMPTION",
+      "element": "clock",
+      "profiles": [
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "assumption",
+      "statement": "The local-write rule observed on @loro-dev/flock-wasm 0.5.0 holds for other builds and for Lody's own write path; the 0.4.3 release used by mobile clients and the daemon write path were not run.",
+      "evidence": [
+        "E-W15",
+        "M-7.1"
+      ]
+    },
+    {
+      "id": "CL-MERGE-LWW",
+      "element": "merge",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate"
+      ],
+      "class": "known-rule",
+      "statement": "Except where one whole clock appears on two keys (CL-MERGE-CROSS-KEY-CLOCK), merge resolves each key independently: the entry with the greater clock wins, a value and a tombstone compete by the same clock comparison, and an overwritten entry is never exported.",
+      "evidence": [
+        "E-U1",
+        "E-U2",
+        "E-U4",
+        "E-J12",
+        "E-CL11"
+      ]
+    },
+    {
+      "id": "CL-MERGE-EQUAL-CLOCK",
+      "element": "merge",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate"
+      ],
+      "class": "known-rule",
+      "statement": "For one key at one clock the published package keeps whichever differing entry arrived first and raises no error, so replicas can disagree.",
+      "evidence": [
+        "E-CL10"
+      ]
+    },
+    {
+      "id": "CL-MERGE-CONVERGENCE",
+      "element": "merge",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate"
+      ],
+      "class": "assumption",
+      "statement": "Merge is commutative, associative and idempotent only under the premises that no two differing entries for one key share a clock and that no whole clock appears on two keys; a peer that reuses one clock for two writes breaks the first premise, and the package's cross-key clock move (CL-MERGE-CROSS-KEY-CLOCK) breaks the second, with repeated rounds in one order able to leave replicas disagreeing.",
+      "evidence": [
+        "M-4.1",
+        "E-CL10",
+        "E-CL11"
+      ]
+    },
+    {
+      "id": "CL-MERGE-CROSS-KEY-CLOCK",
+      "element": "merge",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate"
+      ],
+      "class": "known-rule",
+      "statement": "When one whole clock appears on two keys, the published package accepts the second-arriving entry and gives it the next free logical counter at that physical time for that peer, skipping counters already held; which key keeps the clock depends on arrival order, the moved entry is exported and counted in the version vector under its new clock, and at logical counter 9223372036854775807 the second key raises an error. A reader should treat one clock on two keys as malformed; which key keeps the clock inside one bundle, and whether repeated merging always settles, were not established.",
+      "evidence": [
+        "E-CL11"
+      ]
+    },
+    {
+      "id": "CL-MERGE-POLICY-CONFLICT",
+      "element": "merge",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate"
+      ],
+      "class": "murder-policy",
+      "statement": "Murder rejects or quarantines differing values or tombstones for the same key and clock instead of choosing a tie-breaker.",
+      "evidence": [
+        "M-4.1"
+      ]
+    },
+    {
+      "id": "CL-MERGE-POLICY-CLOCK-REUSE",
+      "element": "merge",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate"
+      ],
+      "class": "murder-policy",
+      "statement": "Murder does not infer a general prohibition on different keys sharing a clock from the package's move of a duplicated clock to the next counter.",
+      "evidence": [
+        "M-4.1",
+        "E-CL11"
+      ]
+    },
+    {
+      "id": "CL-TOMBSTONE-DISTINCT",
+      "element": "tombstone",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate",
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "known-rule",
+      "statement": "A tombstone is an entry with a clock and no data; in JSON text it has no d member, while a JSON null value is a present d member holding null.",
+      "evidence": [
+        "E-U2",
+        "E-J7"
+      ]
+    },
+    {
+      "id": "CL-TOMBSTONE-IMPORT-NULL",
+      "element": "tombstone",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate"
+      ],
+      "class": "known-rule",
+      "statement": "In the package, importing d:null and applying an update with d:null store a tombstone, while snapshot loading and merge preserve the null value, so replicas taking different routes can hold differing entries at one clock.",
+      "evidence": [
+        "E-J8",
+        "E-J32",
+        "E-J7"
+      ]
+    },
+    {
+      "id": "CL-TOMBSTONE-ABSENT",
+      "element": "tombstone",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate"
+      ],
+      "class": "known-rule",
+      "statement": "Deleting a key that was never written or is already deleted is a no-op.",
+      "evidence": [
+        "E-U4",
+        "E-W6"
+      ]
+    },
+    {
+      "id": "CL-TOMBSTONE-POLICY-NULL",
+      "element": "tombstone",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate"
+      ],
+      "class": "murder-policy",
+      "statement": "Murder keeps a JSON null value distinct from a tombstone and does not adopt the package importer's conversion of d:null into a tombstone.",
+      "evidence": [
+        "M-4.1",
+        "E-J8"
+      ]
+    },
+    {
+      "id": "CL-TOMBSTONE-NO-COLLECT",
+      "element": "tombstone",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate",
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "unsupported",
+      "statement": "Tombstone collection is excluded: local age alone cannot authorise it while an offline replica may return.",
+      "evidence": [
+        "M-7.2",
+        "M-RB-5"
+      ]
+    },
+    {
+      "id": "CL-VERSION-VISIBLE",
+      "element": "version-summary",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate",
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "known-rule",
+      "statement": "Except for the exceptions recorded in CL-VERSION-EXCEPTIONS, version() reports, for each peer with at least one current winning entry, the greatest (physicalTime, logicalCounter) among that peer's winners; an empty replica reports {}.",
+      "evidence": [
+        "E-V2",
+        "E-V4",
+        "E-V5",
+        "E-V11",
+        "E-V12"
+      ]
+    },
+    {
+      "id": "CL-VERSION-INCLUSIVE",
+      "element": "version-summary",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate",
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "known-rule",
+      "statement": "Except for the exceptions recorded in CL-VERSION-EXCEPTIONS, inclusiveVersion() reports, for each peer, the greatest (physicalTime, logicalCounter) among every record this replica instance has observed since construction, including overwritten records, tombstones and losing imports, and never decreases.",
+      "evidence": [
+        "E-V2",
+        "E-V5",
+        "E-V7",
+        "E-V11",
+        "E-V12"
+      ]
+    },
+    {
+      "id": "CL-VERSION-EXCEPTIONS",
+      "element": "version-summary",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate",
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "known-rule",
+      "statement": "Two exceptions to the version-summary rules were observed in the published package: a replica writing as the peer identifier `__proto__` reports {} from both version() and inclusiveVersion() although its exported record names that peer, and a put at physical time 2^53 is accepted after which version() throws; no vector reporting a clock at or above 2^53 was obtained.",
+      "evidence": [
+        "E-V11"
+      ]
+    },
+    {
+      "id": "CL-VERSION-UNRESOLVED",
+      "element": "version-summary",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate",
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "assumption",
+      "statement": "What a compatible reader should report for a clock at or beyond 2^53 and for the peer identifier `__proto__` is not established by the pinned material; this profile records both as unresolved limitations on its version-summary rules.",
+      "evidence": [
+        "E-V11",
+        "M-2.2"
+      ]
+    },
+    {
+      "id": "CL-VERSION-FORM",
+      "element": "version-summary",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate",
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "known-rule",
+      "statement": "A version vector is a JSON object from peer identifier to an object holding physicalTime and logicalCounter; property order and whitespace are insignificant and the vector is sparse.",
+      "evidence": [
+        "E-V1",
+        "E-V4",
+        "E-V5",
+        "E-V10"
+      ]
+    },
+    {
+      "id": "CL-VERSION-NO-COVERAGE",
+      "element": "version-summary",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate"
+      ],
+      "class": "known-rule",
+      "statement": "A version vector is a per-peer maximum and does not say which lower-clock entries a replica holds, so an exchange that sends only what is newer than the vector cannot repair a missing lower entry.",
+      "evidence": [
+        "E-V8",
+        "E-T4"
+      ]
+    },
+    {
+      "id": "CL-VERSION-SNAPSHOT-LOSS",
+      "element": "version-summary",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate",
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "known-rule",
+      "statement": "A binary snapshot carries only surviving entries and no overwritten history, so a reader cannot learn from it how far any peer's clock had advanced beyond its surviving entries.",
+      "evidence": [
+        "E-SF17",
+        "E-SF29"
+      ]
+    },
+    {
+      "id": "CL-SNAPSHOT-FLK2",
+      "element": "snapshot",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate",
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "known-rule",
+      "statement": "exportFile() writes an FLK2 file: a 12-byte header, a CRC-32C table directory, and per table a JSON descriptor with peers, clocks, clock-reference and record sections; rows join keys, values or tombstones, optional metadata and clocks by row number.",
+      "evidence": [
+        "E-SF5",
+        "E-SF6",
+        "E-SF7",
+        "E-SF23"
+      ]
+    },
+    {
+      "id": "CL-SNAPSHOT-COLUMNS",
+      "element": "snapshot",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate",
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "known-rule",
+      "statement": "Snapshot columns use the documented encodings: string columns plain, run-length or Zstandard-compressed; optional-bytes columns plain or Zstandard-compressed; integer columns differences or bit-packed; key parts use the specified tags; a reader must accept every allowed form.",
+      "evidence": [
+        "E-SF8",
+        "E-SF9",
+        "E-SF10",
+        "E-SF12",
+        "E-SF13",
+        "E-SF15",
+        "E-SF19"
+      ]
+    },
+    {
+      "id": "CL-SNAPSHOT-REJECT",
+      "element": "snapshot",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate"
+      ],
+      "class": "known-rule",
+      "statement": "Both strict loaders reject a hand-made FLK2 file whose checksums verify when its structure, peers, clocks or clock references break the format rules, and the stricter import loader also rejects a negative physical time, a peer identifier of 128 bytes, metadata that is not a JSON object and a value that is not valid UTF-8 or JSON; neither strict loader throws for an integer key part outside the signed 64-bit range, which opens and reads as an empty result.",
+      "evidence": [
+        "E-SF21",
+        "E-SF27"
+      ]
+    },
+    {
+      "id": "CL-SNAPSHOT-LEGACY",
+      "element": "snapshot",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate"
+      ],
+      "class": "unsupported",
+      "statement": "The legacy FLOK snapshot format written by 0.3.4 and the deprecated 0.5.0 exporter is outside this profile.",
+      "evidence": [
+        "E-SF23"
+      ]
+    },
+    {
+      "id": "CL-SNAPSHOT-512",
+      "element": "snapshot",
+      "profiles": [
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "known-rule",
+      "statement": "exportFile() refused a key whose sort key exceeded 512 bytes on a store filled by put or importJson, failing with key too large, while exportFileV2 wrote it and strictFromFile read it back.",
+      "evidence": [
+        "E-TK11"
+      ]
+    },
+    {
+      "id": "CL-DELTA-BUNDLE",
+      "element": "delta",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate",
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "known-rule",
+      "statement": "A JSON update is one UTF-8 JSON object with numeric version 0 and an entries object mapping key text to a record with clock c, optional value d and optional metadata m; unknown bundle and record members are ignored; metadata is an optional JSON object, explicit empty metadata differs from absent metadata and import re-emits the form it read.",
+      "evidence": [
+        "E-J1",
+        "E-J4",
+        "E-J22",
+        "E-J23"
+      ]
+    },
+    {
+      "id": "CL-DELTA-SOURCE",
+      "element": "delta",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate",
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "known-rule",
+      "statement": "The Streams adapter supplies updates through exportJson(fromVersion). exportJson(from) looks up a baseline slot by the whole peer identifier, so slots keyed `a` and `b` do not supply the baseline for peer `a,b`, and ignores extra slot members. For each key it exports the currently held entry, never a replaced entry, tombstones included, when the entry's (physicalTime, logicalCounter) is strictly greater than its own peer's usable slot; a peer without a usable slot behaves as (0, 0) if the baseline has at least one usable slot, while a baseline that is null, undefined, an empty object, or has no usable slot exports every stored entry. A slot is unusable if the slot is absent, null, undefined, an empty object, or a string, or if either member is missing, a string, non-finite (NaN, Infinity, or -Infinity), or a boolean. Fractional times and counters are truncated toward zero, so `100.9, 0` acts like `100, 0`; observed negative counters act as 0, though the evidence sampled values rather than testing every counter in between; a time of -1 or less selected every entry of that peer in the observations, whatever the counter; the E-J33 samples with time or counter 9007199254740991 were accepted and returned no entries for peer A. Under the comparison rule, a later time still wins: (101, 0) exceeds (100, 9007199254740991). The export throws when a time is 2^53, -2^53, or 10^30, or a counter is 2^53. With a pruning time of 100 the tombstone at 100,7,A is retained, and with 101 that tombstone alone is removed; a peerId filter restricts output to entries whose clock carries that peer and still applies from.",
+      "evidence": [
+        "E-U14",
+        "E-J9",
+        "E-J10",
+        "E-J11",
+        "E-J12",
+        "E-J27",
+        "E-J28",
+        "E-J33"
+      ]
+    },
+    {
+      "id": "CL-DELTA-LIVE",
+      "element": "delta",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate",
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "known-rule",
+      "statement": "A live update is a bundle holding only the local peer's entries past the adapter frontier; imports produce no live update and an empty selection produces no batch.",
+      "evidence": [
+        "E-J25",
+        "E-J31",
+        "E-J6"
+      ]
+    },
+    {
+      "id": "CL-DELTA-EXPORT",
+      "element": "delta",
+      "profiles": [
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "known-rule",
+      "statement": "An exporter writes one record per current winner in ascending key-text order with JSON string escaping; integer key parts use exact decimal digits. For floating-point key parts E-J17 records positional [0.00001] and exponent forms [1e-6] and [1e+19]. In E-J35 the same input produced 1e-6 in the key and 0.000001 as the JSON value, whereas 0.00001 appeared unchanged in both positions. Some float keys lose precision on reimport.",
+      "evidence": [
+        "E-J17",
+        "E-J35",
+        "E-J20",
+        "E-J21",
+        "E-J30",
+        "E-J12"
+      ]
+    },
+    {
+      "id": "CL-FAILURE-WHOLE",
+      "element": "failure",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate"
+      ],
+      "class": "known-rule",
+      "statement": "The package refuses a bundle as a whole, applying no entry, when a record has a bad clock string or an unsupported version or any member name is not valid key text.",
+      "evidence": [
+        "E-J23",
+        "E-CL15",
+        "E-J15"
+      ]
+    },
+    {
+      "id": "CL-FAILURE-POLICY",
+      "element": "failure",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate"
+      ],
+      "class": "murder-policy",
+      "statement": "Murder's typed failures distinguish malformed data, unsupported profile or version, same-key equal-clock conflict, resource exhaustion, stale generation and history gaps; the host adds storage and transport failures.",
+      "evidence": [
+        "M-4.2"
+      ]
+    },
+    {
+      "id": "CL-VALUE-JSON",
+      "element": "value",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate",
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "known-rule",
+      "statement": "A value is any JSON value; numbers inside values are read and written as IEEE 754 binary64 with JavaScript number text conventions, non-finite numbers become null, and the members and structure inside d and m are kept on import, subject to these number and string conversions.",
+      "evidence": [
+        "E-J18",
+        "E-J19",
+        "E-J34"
+      ]
+    },
+    {
+      "id": "CL-CHANGE-EVENTS",
+      "element": "change",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate"
+      ],
+      "class": "known-rule",
+      "statement": "A subscription delivers batches synchronously after each change, with a batch source and one event per key; a delete arrives without a value.",
+      "evidence": [
+        "E-U6",
+        "E-J25"
+      ]
+    },
+    {
+      "id": "CL-CHANGE-POLICY",
+      "element": "change",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate"
+      ],
+      "class": "murder-policy",
+      "statement": "Murder returns bounded changes with source provenance and a local revision, preserves per-commit batch semantics without reproducing JavaScript callback scheduling, and does not treat a local batch as a replica-wide transaction.",
+      "evidence": [
+        "M-4.2"
+      ]
+    },
+    {
+      "id": "CL-CHANGE-OBSERVER",
+      "element": "change",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate"
+      ],
+      "class": "unsupported",
+      "statement": "A read-only observer cannot append, create or delete streams, publish snapshots, announce presence, claim work, change read status or answer permissions; remote mutation by an observer is excluded.",
+      "evidence": [
+        "M-5.1",
+        "M-RB-2"
+      ]
+    },
+    {
+      "id": "CL-SCOPE-NAMES",
+      "element": "scope",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate",
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "known-rule",
+      "statement": "Lody names Machine Flocks <workspaceId>:mf:<machineId> and Workspace Flocks <workspaceId>:wf:workspace.",
+      "evidence": [
+        "E-K1",
+        "E-K13"
+      ]
+    },
+    {
+      "id": "CL-SCOPE-FRAMING",
+      "element": "scope",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate",
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "known-rule",
+      "statement": "A stream append body is a sequence of items, each an unsigned 32-bit big-endian length and that many bytes; snapshot payloads may be Zstandard-compressed and readers follow a configured compression policy that must accept the snapshot's form.",
+      "evidence": [
+        "E-F10",
+        "E-F17",
+        "E-T15",
+        "E-F21"
+      ]
+    },
+    {
+      "id": "CL-SCOPE-FAMILIES",
+      "element": "scope",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate",
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "unsupported",
+      "statement": "Schedule registry and collaboration index families (:sr, :fi:, :fis:), protected or encrypted envelopes, and the local peer protocol are outside this profile.",
+      "evidence": [
+        "M-5.2",
+        "M-11",
+        "E-T14"
+      ]
+    },
+    {
+      "id": "CL-SCOPE-ASSUMPTION",
+      "element": "scope",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate",
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "assumption",
+      "statement": "Findings from the pinned documentation and 0.5.0 package probes hold for a running Lody deployment and for Lody mobile clients running 0.4.3; neither was run, and only 0.3.4, 0.4.4, 0.5.0 and 0.6.0 snapshot bytes were compared.",
+      "evidence": [
+        "M-2.1",
+        "E-W15",
+        "E-SF23"
+      ]
+    },
+    {
+      "id": "CL-SCOPE-NATIVE",
+      "element": "scope",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate",
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "murder-policy",
+      "statement": "Murder implements Flock natively in Rust, treats the pinned upstream package as a development-only oracle outside the production dependency graph, and excludes wrapping, linking, translating or depending on upstream Flock code or on code published under AGPL-3.0-only; the distribution licence remains open for roadmap task 1.1.2.",
+      "evidence": [
+        "M-1",
+        "M-ADR-1",
+        "M-PLAN-D4"
+      ]
+    },
+    {
+      "id": "CL-SCOPE-HOST",
+      "element": "scope",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate",
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "murder-policy",
+      "statement": "Murder leaves transport, credentials, durable storage and scheduling to the host and owns no transport or storage behaviour.",
+      "evidence": [
+        "M-3",
+        "M-ADR-2"
+      ]
+    },
+    {
+      "id": "CL-SCOPE-UNESTABLISHED",
+      "element": "scope",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate",
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "murder-policy",
+      "statement": "An unsupported format is an explicit error or an explicitly excluded profile case; a partial decoder must not become an apparent empty catalogue.",
+      "evidence": [
+        "M-2.2"
+      ]
+    },
+    {
+      "id": "CL-META-READER-GAP",
+      "element": "metadata-store",
+      "profiles": [
+        "lody-flock-0.5.0-reader-candidate"
+      ],
+      "class": "open-gap",
+      "statement": "What a read-only reader needs from the <workspaceId>:meta store, including its key shapes, merge granularity and whether this profile's payload formats apply, is not yet specified.",
+      "evidence": [
+        "M-5.2"
+      ],
+      "tracker": "https://github.com/leynos/lody-docs/issues/23"
+    },
+    {
+      "id": "CL-META-WRITE",
+      "element": "metadata-store",
+      "profiles": [
+        "lody-flock-0.5.0-authoring-unqualified"
+      ],
+      "class": "unsupported",
+      "statement": "Writing to the <workspaceId>:meta store is unsupported in this profile; the store's representation is unresolved even for reading.",
+      "evidence": [
+        "M-PLAN-D11",
+        "M-5.2"
+      ]
+    }
+  ],
+  "capabilities": [
+    {"id": "reader-snapshot-import", "profile": "lody-flock-0.5.0-reader-candidate", "elements": ["snapshot", "tuple-key", "clock", "value", "tombstone"], "status": "rules-recorded"},
+    {"id": "reader-delta-import", "profile": "lody-flock-0.5.0-reader-candidate", "elements": ["delta", "tuple-key", "clock", "value", "tombstone"], "status": "rules-recorded"},
+    {"id": "reader-merge", "profile": "lody-flock-0.5.0-reader-candidate", "elements": ["merge", "clock", "tombstone"], "status": "assumption-dependent"},
+    {"id": "reader-tuple-and-prefix-reads", "profile": "lody-flock-0.5.0-reader-candidate", "elements": ["tuple-key"], "status": "rules-recorded"},
+    {"id": "reader-tombstones", "profile": "lody-flock-0.5.0-reader-candidate", "elements": ["tombstone", "clock"], "status": "rules-recorded"},
+    {"id": "reader-version-summaries", "profile": "lody-flock-0.5.0-reader-candidate", "elements": ["version-summary", "clock"], "status": "assumption-dependent"},
+    {"id": "reader-bounded-changes", "profile": "lody-flock-0.5.0-reader-candidate", "elements": ["change"], "status": "rules-recorded"},
+    {"id": "reader-typed-failure", "profile": "lody-flock-0.5.0-reader-candidate", "elements": ["failure"], "status": "rules-recorded"},
+    {"id": "reader-session-catalogue-coverage", "profile": "lody-flock-0.5.0-reader-candidate", "elements": ["metadata-store"], "status": "blocked"},
+    {"id": "authoring-clock-allocation", "profile": "lody-flock-0.5.0-authoring-unqualified", "elements": ["clock"], "status": "assumption-dependent"},
+    {"id": "authoring-delta-export", "profile": "lody-flock-0.5.0-authoring-unqualified", "elements": ["delta", "tuple-key", "value", "clock"], "status": "assumption-dependent"},
+    {"id": "authoring-snapshot-export", "profile": "lody-flock-0.5.0-authoring-unqualified", "elements": ["snapshot", "tuple-key", "value", "clock", "tombstone"], "status": "assumption-dependent"},
+    {"id": "authoring-publication", "profile": "lody-flock-0.5.0-authoring-unqualified", "elements": ["clock", "delta", "snapshot", "scope"], "status": "assumption-dependent"}
+  ]
+}

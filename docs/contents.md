@@ -5,14 +5,17 @@ These documents propose a native Flock library and its integration with
 Youxiad. They record future implementation and validation work; they do not
 claim a working codec or deployed compatibility.
 
-| Document                                                                | Purpose                                                                                                        |
-| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| [Technical design](murder-design.md)                                    | Evidence baseline, native architecture, semantics, recovery, resource bounds, and named validation obligations |
-| [GIST roadmap](roadmap.md)                                              | Goals, Ideas, Steps, and Tasks with dependencies and acceptance criteria                                       |
-| [Replica and host boundary](contracts/replica-boundary.md)              | Proposed semantic contract for the initial reader, recoverable observer, and later writer                      |
-| [Fixture manifest schema](contracts/fixture-manifest.schema.json)       | Structure for pinned corpus provenance and hashed artefact records                                             |
-| [Planned manifest example](contracts/fixture-manifest.example.json)     | Baseline pins with no fixture bytes or claimed results                                                         |
-| [Documentation execution plan](execplans/define-native-flock-design.md) | Scope, evidence revisions, review decisions, and checks for this documentation change                          |
+| Document                                                                                       | Purpose                                                                                                        |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| [Technical design](murder-design.md)                                                           | Evidence baseline, native architecture, semantics, recovery, resource bounds, and named validation obligations |
+| [GIST roadmap](roadmap.md)                                                                     | Goals, Ideas, Steps, and Tasks with dependencies and acceptance criteria                                       |
+| [Replica and host boundary](contracts/replica-boundary.md)                                     | Proposed semantic contract for the initial reader, recoverable observer, and later writer                      |
+| [Fixture manifest schema](contracts/fixture-manifest.schema.json)                              | Structure for pinned corpus provenance and hashed artefact records                                             |
+| [Planned manifest example](contracts/fixture-manifest.example.json)                            | Baseline pins with no fixture bytes or claimed results                                                         |
+| [Flock compatibility profiles](flock-profiles.md)                                              | Candidate reader and authoring profiles, claim classes, statuses, lifecycle, and published licence facts       |
+| [Evidence ledger](contracts/evidence-ledger.json)                                              | Normative pins, evidence items, classified claims, and capabilities for both profiles                          |
+| [Reader profile execution plan](execplans/1-1-1-initial-reader-profile-and-evidence-ledger.md) | Roadmap 1.1.1 evidence decisions and verification                                                              |
+| [Documentation execution plan](execplans/define-native-flock-design.md)                        | Scope, evidence revisions, review decisions, and checks for this documentation change                          |
 
 _Table 1: Murder design and delivery documents._
 

@@ -9,10 +9,11 @@ design records the current decisions, evidence gaps, and deferred scope.
 
 Goals, Ideas, Steps, and Tasks (GIST) organize the work. Each phase states a
 falsifiable idea, each step answers a delivery question, and each task defines
-a review-sized change with observable acceptance criteria. All tasks remain
-unchecked. Unit, behavioural, property, and small-model checks accompany the
-implementation they validate. Shared corpora and cross-boundary fault suites
-are separate deliverables. The roadmap makes no calendar commitments.
+a review-sized change with observable acceptance criteria. All tasks other than
+1.1.1 remain unchecked. Unit, behavioural, property, and small-model checks
+accompany the implementation they validate. Shared corpora and cross-boundary
+fault suites are separate deliverables. The roadmap makes no calendar
+commitments.
 
 Murder develops independently of Youxia, Magitek, and their runtime delivery.
 Tasks 1.3.1 and 3.2.2 give consumers a fake contract and then a qualified
@@ -39,7 +40,7 @@ defines the initial profile and isolates gaps that must block particular
 capabilities. See
 [design §2](murder-design.md#2-evidence-and-compatibility-profiles).
 
-- [ ] 1.1.1. Record the initial reader profile and its evidence ledger.
+- [x] 1.1.1. Record the initial reader profile and its evidence ledger.
   - See: [design §§1–2](murder-design.md#1-purpose-and-outcomes).
   - Success: the record pins Lody, `lody-docs`, Flock, `loro-repo`, and
     Streams adapter versions; enumerates required snapshots, deltas, keys,
@@ -508,5 +509,5 @@ whether a checkpoint or collection policy is supportable. See
     last-writer-wins semantics.
     Otherwise collection remains unsupported.
 
-[flock-docs]: https://github.com/leynos/lody-docs/tree/fce1be8092f7db763598e986fc96288fe94302c8/docs/flock-protocol
+[flock-docs]: https://github.com/leynos/lody-docs/tree/66137e4c613eadd3f290dd5fea9829826f74a3e5/docs/flock-protocol
 [youxia-roadmap]: https://github.com/leynos/youxia/blob/284127edaf6b78e9db7a504dc4215c7ac5ef016f/docs/roadmap.md
