@@ -3,6 +3,12 @@
 This guide explains how to use the generated project after rendering it from
 the template.
 
+## Supported Rust version
+
+A project that depends on the `murder` library needs Rust 1.89 or newer, as
+`rust-version` in `Cargo.toml` declares. Building this repository itself uses the
+toolchain that `rust-toolchain.toml` pins.
+
 ## First Steps After Rendering
 
 Initialize version control and stage the rendered files, then install the
