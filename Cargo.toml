@@ -106,7 +106,7 @@ invalid_codeblock_attributes        = "deny"
 unescaped_backticks                 = "deny"
 
 [dev-dependencies]
-googletest = "0.14.4"
+googletest = "0.15.0"
 pretty_assertions = "1.4.1"
 rstest = "0.29.1"
 serde = { version = "1.0.230", features = ["derive"] }
